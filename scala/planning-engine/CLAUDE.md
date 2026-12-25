@@ -16,6 +16,7 @@ Scala 3 / sbt multi-module research codebase for stochastic planning: a probabil
 - Lint/organize imports: `sbt scalafixAll` (rules in `.scalafix.conf`: RemoveUnused, OrganizeImports, DisableSyntax, LeakingImplicitClassVal, ProcedureSyntax, RedundantSyntax)
 - sbt project key per module directory (from root `build.sbt`): `pe-common`→`common`, `pe-map`→`map`, `pe-planner-gsi`→`planner_gsi`, `pe-planner-mpi`→`planner_mpi`, `pe-rest-api`→`api`, `pe-tools-and-it`→`itAndTools`.
 - Do not run tests in `pe-tools-and-it` (`itAndTools`). They are manual/integration tests meant to run against a live Neo4j instance, not part of routine/automated runs.
+- `pe-tools-and-it` (`itAndTools`) takes JavaFX from the JDK, so sbt/IDE must run on a JDK that bundles JavaFX (BellSoft Liberica "Full" JDK); the `org.openjfx` Maven artifacts are excluded because Windows Smart App Control blocks their unsigned native DLLs. On any other JDK `itAndTools/compile` fails with a message saying so; the other modules are unaffected.
 - Code that touches the DB (`pe-map`, `pe-tools-and-it`) expects a local Neo4j at `neo4j://localhost:7687` — default creds are in `pe-common/src/main/resources/db.conf`.
 
 ## Architecture

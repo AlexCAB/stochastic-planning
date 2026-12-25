@@ -482,10 +482,12 @@ y#######
 
 
 ##### TODO: 
-1. Implement VizEditTool tool
-2. Implement context move algorithm. 
-3. Add `derives CanEqual` where needed
-4. Replace `extends AnyVal` with `opaque type ` where have sense
+1. Fix bug: `In the code, `updateTotalCount` sends the number of stored samples, not the sum of their counts.`
+2. Q: Explicitly set `false/unknown` for concrete values of observed variable?
+3. Q: Evaluate only paths with higher PU?
+4. Implement context move algorithm. 
+5. Add `derives CanEqual` where needed
+6. Replace `extends AnyVal` with `opaque type ` where have sense
 
 
 
@@ -501,6 +503,7 @@ def  traverse[G[_], B](f: A => G[B])(implicit ev$1: Applicative[G]): G[F[B]] = t
 --yedpath pe-tools-and-it/src/main/resources/vizedit/yed/two-way-walk.graphml
 
  
+rtx 5060 ti 16gb
 
 
 "During processing message:\n"

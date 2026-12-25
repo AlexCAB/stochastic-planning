@@ -1,0 +1,192 @@
+STEPS derived from THEN and LINK edges
+    RC1 004 S_2 living tree: steps {'leaves': 0, 'branches': 1, 'root': 2, 'soil': 3}; spans {'living_tree': (0, 3), 'tree': (0, 3)}
+    RC1 004 S_1 drawn tree: steps {'branches': 0, 'leaves': 0, 'paper': 0, 'root': 0}; spans {'drawn_tree': (0, 0), 'tree': (0, 0)}
+    LW1 003 o1=>o2; a1=>a2; o2->a2: steps {'o1': 0, 'a1': 1}; spans {'a2': (1, 1), 'o2': (0, 0)}
+    PA1 008 o1=>o2<=o3; a1=>a2<=a3; o1->a1; o2->a2; o3->a3: steps {'o1': 0, 'o3': 0, 'a1': 1, 'a3': 1}; spans {'a2': (1, 1), 'o2': (0, 0)}
+    RC1 007 s1->q1->s2, each => S: steps {'s1': 0, 'q1': 1, 's2': 2}; spans {'S': (0, 2)}
+
+EX1  RC1 note 004, the tree: S_1 drawn tree (count 2), S_2 living tree (count 3)
+  A. paper, root, branches, leaves observed together
+    alive places : S_1@0 (count 2, explains 4 of 4 observed, 4/4 of its step), S_2@0 (count 3, explains 1 of 4 observed, 1/1 of its step), S_2@1 (count 3, explains 1 of 4 observed, 1/1 of its step), S_2@2 (count 3, explains 1 of 4 observed, 1/1 of its step)
+    dominated    : S_2@0, S_2@1, S_2@2
+    weights      : S_1@0 1 | group exact: [True]
+    drawn_tree   P = 1              expected = 1              [ev]
+    living_tree  not in the recognition DAG
+    tree         P = 1              expected = 1              [ev]
+    paper        P = 1              expected = 1              [ev]
+    root         P = 1              expected = 1              [ev]
+    branches     P = 1              expected = 1              [ev]
+    soil         not in the recognition DAG
+    messages     : Anchored 2, Anchors 2, Evidence 5, Expect 4, Match 4, Matched 4, Raise 4, Raised 13 (total 38)
+  B. only leaves observed
+    alive places : S_1@0 (count 2, explains 1 of 1 observed, 1/4 of its step), S_2@0 (count 3, explains 1 of 1 observed, 1/1 of its step)
+    dominated    : -
+    weights      : S_1@0 2/5 (0.400), S_2@0 3/5 (0.600) | group exact: [True]
+    drawn_tree   P = 2/5 (0.400)    expected = 2/5 (0.400)    [ev]
+    living_tree  P = 3/5 (0.600)    expected = 3/5 (0.600)    [ev]
+    tree         P = 1              expected = 1              [ev]
+    paper        P = 0              expected = 2/5 (0.400)    [imp]
+    root         P = 0              expected = 2/5 (0.400)    [imp]
+    branches     P = 0              expected = 2/5 (0.400)    [imp]
+    soil         not in the recognition DAG
+    messages     : Anchored 3, Anchors 3, Evidence 4, Expect 1, Implied 6, Match 1, Matched 1, Raise 1, Raised 12 (total 32)
+  B again, phases 1 to 3 only: the messages in one delivery order
+     1. planner -> leaves: Match(seen = ['leaves'], observed variables = ['leaves'])
+     2. leaves -> planner: Matched(S_1@0 count 2, explains ['leaves'], step size 4; S_2@0 count 3, explains ['leaves'], step size 1)
+     3. planner -> leaves: Raise(S_1@0 w = 2/5, S_2@0 w = 3/5; weight 1)
+     4. leaves -> living_tree: Evidence(S_2@0; weight 1/3)
+     5. living_tree -> planner: Raised(weight 1/6, first activation True, top of [])
+     6. leaves -> planner: Raised(weight 1/3, first activation True, top of [])
+     7. living_tree -> tree: Evidence(S_2@0; weight 1/6)
+     8. tree -> planner: Raised(weight 1/6, first activation True, top of ['S_2@0'])
+     9. leaves -> drawn_tree: Evidence(S_1@0; weight 1/3)
+    10. drawn_tree -> tree: Evidence(S_1@0; weight 1/6)
+    11. drawn_tree -> planner: Raised(weight 1/6, first activation True, top of [])
+    12. tree -> planner: Raised(weight 1/6, first activation False, top of ['S_1@0'])
+    12 messages: Evidence 4, Match 1, Matched 1, Raise 1, Raised 5; the completion weights returned in full: True
+  C. leaves, then branches at the next event; default prior with rho = 0
+    alive places : S_1@0 (count 2, explains 1 of 1 observed, 1/4 of its step), S_2@1 (count 3, explains 1 of 1 observed, 1/1 of its step)
+    dominated    : -
+    weights      : S_1@0 0, S_2@1 1 | group exact: [True]
+    drawn_tree   not in the recognition DAG
+    living_tree  P = 1              expected = 1              [ev]
+    tree         P = 1              expected = 1              [ev]
+    paper        not in the recognition DAG
+    root         not in the recognition DAG
+    branches     P = 1              expected = 1              [ev]
+    soil         not in the recognition DAG
+    messages     : Anchored 2, Anchors 2, Evidence 2, Expect 1, Match 1, Matched 1, Raise 1, Raised 4 (total 14)
+    continues    : S_1@0 False, S_2@1 True
+  C. leaves, then branches at the next event; default prior with rho = 1/10
+    alive places : S_1@0 (count 2, explains 1 of 1 observed, 1/4 of its step), S_2@1 (count 3, explains 1 of 1 observed, 1/1 of its step)
+    dominated    : -
+    weights      : S_1@0 1/25 (0.040), S_2@1 24/25 (0.960) | group exact: [True]
+    drawn_tree   P = 1/25 (0.040)   expected = 1/25 (0.040)   [ev]
+    living_tree  P = 24/25 (0.960)  expected = 24/25 (0.960)  [ev]
+    tree         P = 1              expected = 1              [ev]
+    paper        P = 0              expected = 1/25 (0.040)   [imp]
+    root         P = 0              expected = 1/25 (0.040)   [imp]
+    branches     P = 1              expected = 1              [ev]
+    soil         not in the recognition DAG
+    messages     : Anchored 3, Anchors 3, Evidence 4, Expect 1, Implied 6, Match 1, Matched 1, Raise 1, Raised 12 (total 32)
+    continues    : S_1@0 False, S_2@1 True
+
+EX2  RC1 note 004, a collider that is AND and OR: S_1 e1=>e3 (4), S_2 e2=>e3 (3), S_3 e1=>e3<=e2 (2)
+  A. e1 observed, the variable of e2 not observed
+    alive places : S_1@0 (count 4, explains 1 of 1 observed, 1/1 of its step), S_3@0 (count 2, explains 1 of 1 observed, 1/2 of its step)
+    dominated    : -
+    weights      : S_1@0 2/3 (0.667), S_3@0 1/3 (0.333) | group exact: [True]
+    e3           P = 1              expected = 1              [ev]
+    e2           P = 0              expected = 1/3 (0.333)    [imp]
+    messages     : Anchored 1, Anchors 1, Evidence 1, Expect 1, Implied 2, Match 1, Matched 1, Raise 1, Raised 5 (total 14)
+  B. e1 and e2 observed
+    alive places : S_1@0 (count 4, explains 1 of 2 observed, 1/1 of its step), S_2@0 (count 3, explains 1 of 2 observed, 1/1 of its step), S_3@0 (count 2, explains 2 of 2 observed, 2/2 of its step)
+    dominated    : S_1@0, S_2@0
+    weights      : S_3@0 1 | group exact: [True]
+    e3           P = 1              expected = 1              [ev]
+    e2           P = 1              expected = 1              [ev]
+    messages     : Anchored 1, Anchors 1, Evidence 2, Expect 2, Match 2, Matched 2, Raise 2, Raised 6 (total 18)
+  C. e1 observed, the variable of e2 observed with another value
+    alive places : S_1@0 (count 4, explains 1 of 1 observed, 1/1 of its step)
+    dominated    : -
+    weights      : S_1@0 1 | group exact: [True]
+    e3           P = 1              expected = 1              [ev]
+    e2           not in the recognition DAG
+    messages     : Anchored 1, Anchors 1, Evidence 1, Expect 1, Match 2, Matched 2, Raise 1, Raised 3 (total 12)
+
+EX3  appendix L of the T3 analysis; its rule (a) gives tree/equation 0.727/0.273, 1/0, 1/0, 0/1, 'no stored step'
+    observed root                     tree 8/11 (0.727)   equation 3/11 (0.273)   group exact: [True]  places kept: ['A', 'B', 'C']
+    observed benches, leaves          tree 1              equation 0              group exact: [True]  places kept: ['A']
+    observed root, benches            tree 1              equation 0              group exact: [True]  places kept: ['A', 'B']
+    observed root, number             tree 0              equation 1              group exact: [True]  places kept: ['C']
+    observed root, benches, number    tree 8/11 (0.727)   equation 3/11 (0.273)   group exact: [False]  places kept: ['A', 'B', 'C']
+
+EX4  RC1 note 006: S_1 o1c=>o1<=o2c (3), S_3 o2c=>o2<=o3c (5), S_2 both colliders in one sample (1)
+  A. o1c observed, S_2 not stored
+    alive places : S_1@0 (count 3, explains 1 of 1 observed, 1/2 of its step)
+    dominated    : -
+    weights      : S_1@0 1 | group exact: [True]
+    o1           P = 1              expected = 1              [ev]
+    o2           not in the recognition DAG
+    o2c          P = 0              expected = 1              [imp]
+    o3c          not in the recognition DAG
+    messages     : Anchored 1, Anchors 1, Evidence 1, Expect 1, Implied 2, Match 1, Matched 1, Raise 1, Raised 5 (total 14)
+  B. o1c observed, S_2 stored
+    alive places : S_1@0 (count 3, explains 1 of 1 observed, 1/2 of its step), S_2@0 (count 1, explains 1 of 1 observed, 1/3 of its step)
+    dominated    : -
+    weights      : S_1@0 3/4 (0.750), S_2@0 1/4 (0.250) | group exact: [True]
+    o1           P = 1              expected = 1              [ev]
+    o2           P = 0              expected = 1/4 (0.250)    [imp]
+    o2c          P = 0              expected = 1              [imp]
+    o3c          P = 0              expected = 1/4 (0.250)    [imp]
+    messages     : Anchored 1, Anchors 1, Evidence 1, Expect 1, Implied 5, Match 1, Matched 1, Raise 1, Raised 8 (total 20)
+  C. all three observed, S_2 not stored
+    alive places : S_1@0 (count 3, explains 2 of 3 observed, 2/2 of its step), S_3@0 (count 5, explains 2 of 3 observed, 2/2 of its step)
+    dominated    : -
+    weights      : S_1@0 3/8 (0.375), S_3@0 5/8 (0.625) | group exact: [False]
+    o1           P = 3/8 (0.375)    expected = 3/8 (0.375)    [ev]
+    o2           P = 5/8 (0.625)    expected = 5/8 (0.625)    [ev]
+    messages     : Anchored 2, Anchors 2, Evidence 4, Expect 3, Match 3, Matched 3, Raise 3, Raised 10 (total 30)
+  D. all three observed, S_2 stored
+    alive places : S_1@0 (count 3, explains 2 of 3 observed, 2/2 of its step), S_2@0 (count 1, explains 3 of 3 observed, 3/3 of its step), S_3@0 (count 5, explains 2 of 3 observed, 2/2 of its step)
+    dominated    : S_1@0, S_3@0
+    weights      : S_2@0 1 | group exact: [True]
+    o1           P = 1              expected = 1              [ev]
+    o2           P = 1              expected = 1              [ev]
+    messages     : Anchored 2, Anchors 2, Evidence 4, Expect 3, Match 3, Matched 3, Raise 3, Raised 10 (total 30)
+
+EX5  appendix D of the T2 analysis: one sample [1,1] -> none -> [1,1] -> none -> [1,1] -> none -> [1,1] -> up -> [1,2], clone nodes, rho = 0
+    after {'cell': '1,1'}    places, step: weight = {0: '1/4', 2: '1/4', 4: '1/4', 6: '1/4'}   P(the next action in the sample is up) = 1/4
+    after {'move': 'none'}   places, step: weight = {1: '1/3', 3: '1/3', 5: '1/3'}
+    after {'cell': '1,1'}    places, step: weight = {2: '1/3', 4: '1/3', 6: '1/3'}   P(the next action in the sample is up) = 1/3
+    after {'move': 'none'}   places, step: weight = {3: '1/2', 5: '1/2'}
+    after {'cell': '1,1'}    places, step: weight = {4: '1/2', 6: '1/2'}   P(the next action in the sample is up) = 1/2
+    after {'move': 'none'}   places, step: weight = {5: '1'}
+    after {'cell': '1,1'}    places, step: weight = {6: '1'}   P(the next action in the sample is up) = 1
+
+EX6  appendix F of the T1 analysis: w abstract nodes per layer, fully linked, d layers, one top node, one sample
+    w=2 d=3 observed leaves=1: LINK edges 12, leaf-to-top paths 8, Evidence messages 12, reports to the planner 13, all messages 28
+    w=4 d=5 observed leaves=1: LINK edges 72, leaf-to-top paths 1024, Evidence messages 72, reports to the planner 73, all messages 148
+    w=4 d=8 observed leaves=1: LINK edges 120, leaf-to-top paths 65536, Evidence messages 120, reports to the planner 121, all messages 244
+    w=8 d=5 observed leaves=1: LINK edges 272, leaf-to-top paths 32768, Evidence messages 272, reports to the planner 273, all messages 548
+    w=4 d=5 observed leaves=3: LINK edges 80, leaf-to-top paths 3072, Evidence messages 80, reports to the planner 83, all messages 172
+
+EX7  joins at shared nodes: f1 a,b=>p (10); f2 p=>q (6); f3 p=>q2 (4); f4 q=>r (6); f5 q2=>r (4); f7 c=>z (8); f6 p,z=>u (5)
+  A. a and b observed
+    alive places : f1@0 (count 10, explains 2 of 2 observed, 2/2 of its step)
+    dominated    : -
+    weights      : f1@0 1 | group exact: [True]
+    joined       : f2@0 3/5 (0.600), f3@0 2/5 (0.400), f4@0 3/5 (0.600), f5@0 2/5 (0.400)
+    p            P = 1              expected = 1              [anc+ev]
+    q            P = 3/5 (0.600)    expected = 3/5 (0.600)    [anc+ev]
+    q2           P = 2/5 (0.400)    expected = 2/5 (0.400)    [anc+ev]
+    r            P = 1              expected = 1              [ev]
+    z            not in the recognition DAG
+    u            not in the recognition DAG
+    messages     : Anchored 4, Anchors 4, Evidence 6, Expect 5, Match 2, Matched 2, Raise 6, Raised 17 (total 46)
+  B. a, b and c observed
+    alive places : f1@0 (count 10, explains 2 of 3 observed, 2/2 of its step), f7@0 (count 8, explains 1 of 3 observed, 1/1 of its step)
+    dominated    : -
+    weights      : f1@0 1, f7@0 1 | group exact: [True, True]
+    joined       : f2@0 3/5 (0.600), f3@0 2/5 (0.400), f4@0 3/5 (0.600), f5@0 2/5 (0.400), f6@0 1/2 (0.500)
+    p            P = 1              expected = 1              [anc+ev]
+    q            P = 3/5 (0.600)    expected = 3/5 (0.600)    [anc+ev]
+    q2           P = 2/5 (0.400)    expected = 2/5 (0.400)    [anc+ev]
+    r            P = 1              expected = 1              [ev]
+    z            P = 1              expected = 1              [anc+ev]
+    u            P = 1/2 (0.500)    expected = 1/2 (0.500)    [ev]
+    messages     : Anchored 6, Anchors 6, Evidence 9, Expect 7, Match 3, Matched 3, Raise 9, Raised 25 (total 68)
+
+RANDOM TESTS  actor run (3 delivery orders each) against the direct computation
+    event sequences: 1200
+    events: 2000
+    events with alive places: 1831
+    events with dominated places: 574
+    events with more than one evidence group: 238
+    events with a group that is not exact: 42
+    events with joined places: 702
+    events with implied nodes: 1028
+    events with a continued place: 180
+    tier 1: LINK edges that carry an alive place: 4271
+    tier 1: Evidence messages: 4340
+    all comparisons passed

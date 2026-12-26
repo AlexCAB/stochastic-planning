@@ -15,7 +15,7 @@ package planning.engine.planner.gsi.map.dcg.edges
 import cats.effect.IO
 import cats.syntax.all.*
 import planning.engine.common.UnitSpecWithData
-import planning.engine.common.graph.edges.{IndexMap, Indexies, MeKey}
+import planning.engine.common.graph.edges.{IndexMap, Indexes, MeKey}
 import planning.engine.common.values.node.{HnIndex, MnId}
 import planning.engine.common.values.sample.SampleId
 import planning.engine.map.hidden.edge.HiddenEdge.SampleIndexies
@@ -28,7 +28,7 @@ class DcgSamplesSpec extends UnitSpecWithData:
     lazy val keyLink1 = MeKey.Link(conN1, absN2)
 
     def makeDcgSamples(sId: Int, srcInd: Int, trgInd: Int): DcgSamples[IO] =
-      DcgSamples[IO](Map(SampleId(sId) -> Indexies(HnIndex(srcInd), HnIndex(trgInd)))).unsafeRunSync()
+      DcgSamples[IO](Map(SampleId(sId) -> Indexes(HnIndex(srcInd), HnIndex(trgInd)))).unsafeRunSync()
 
     lazy val samples1: DcgSamples[IO] = makeDcgSamples(sId = 10, srcInd = 1, trgInd = 1)
     lazy val samples2: DcgSamples[IO] = makeDcgSamples(sId = 20, srcInd = 2, trgInd = 3)
@@ -90,7 +90,7 @@ class DcgSamplesSpec extends UnitSpecWithData:
       import data.{samplesId1, indexies1, samples1}
       DcgSamples[IO](samplesId1, indexies1.src, indexies1.trg).pure[IO].logValue(tn).asserting(_ mustBe samples1)
 
-  "DcgSamples.apply(Map[SampleId, Indexies])" should:
+  "DcgSamples.apply(Map[SampleId, Indexes])" should:
     "create DcgSamples from indexies map" in newCase[CaseData]: (tn, data) =>
       import data.samples1
       DcgSamples[IO](samples1.indexies).logValue(tn).asserting(_ mustBe samples1)

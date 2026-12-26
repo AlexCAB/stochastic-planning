@@ -14,7 +14,7 @@ package planning.engine.common.graph.edges
 
 import cats.effect.IO
 import planning.engine.common.UnitSpecIO
-import planning.engine.common.graph.edges.{IndexMap, Indexies}
+import planning.engine.common.graph.edges.{IndexMap, Indexes}
 import planning.engine.common.values.node.{HnIndex, MnId}
 
 class IndexMapSpec extends UnitSpecIO:
@@ -30,7 +30,7 @@ class IndexMapSpec extends UnitSpecIO:
 
   "IndexMap.get(...)" should:
     "return correct HnIndex for existing NId" in: _ =>
-      indexMap.get[IO](n1, n2).asserting(_ mustBe Indexies(i1, i2))
+      indexMap.get[IO](n1, n2).asserting(_ mustBe Indexes(i1, i2))
 
     "return None for non-existing NId" in: _ =>
       indexMap.get[IO](n1, MnId.Con(3)).assertThrows[AssertionError]

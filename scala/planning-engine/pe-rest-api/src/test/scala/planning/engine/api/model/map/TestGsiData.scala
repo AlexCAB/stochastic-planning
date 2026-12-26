@@ -16,7 +16,7 @@ import cats.effect.IO
 import cats.effect.unsafe.IORuntime
 import planning.engine.api.model.visualization.gsi.GsiVisualizationMsg
 import planning.engine.common.graph.GraphStructure
-import planning.engine.common.graph.edges.{Indexies, MeKey}
+import planning.engine.common.graph.edges.{Indexes, MeKey}
 import planning.engine.common.graph.io.IoValueMap
 import planning.engine.common.values.io.{IoIndex, IoName}
 import planning.engine.common.values.node.{HnIndex, HnName, MnId}
@@ -129,7 +129,7 @@ trait TestGsiData extends TestApiData:
 
   lazy val testDcgEdge = DcgEdge[IO](
     key = MeKey.Link(tesConcreteDcgNode.id, testAbstractDcgNode.id),
-    samples = DcgSamples[IO](Map(testSampleData.id -> Indexies(HnIndex(2000001), HnIndex(3000001)))).unsafeRunSync(),
+    samples = DcgSamples[IO](Map(testSampleData.id -> Indexes(HnIndex(2000001), HnIndex(3000001)))).unsafeRunSync(),
   )
 
   lazy val testDcgState = new MapGraphState[IO](

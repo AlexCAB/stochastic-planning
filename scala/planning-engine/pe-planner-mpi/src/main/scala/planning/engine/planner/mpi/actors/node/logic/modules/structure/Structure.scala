@@ -25,7 +25,6 @@ private[node] trait Structure:
       _ <- d.checkIdAndNode(msg.ref.key.src, msg.ref.srcNode)
       newState <- state.mapStruct(_.upsertEdgeSrc(msg.ref, msg.props))
       _ <- logInfo(s"[AddEdgeSrc] Added outgoing edge of ref = ${msg.ref}")
-      _ <- msg.ref.trgNode.upsertEdgeTrg[F](msg.ref, msg.props)
     yield newState
 
   private[node] def doUpsertEdgeTrg[F[_]: S](msg: UpsertEdgeTrg, state: St)(using d: Def, ctx: Ctx): F[St] =

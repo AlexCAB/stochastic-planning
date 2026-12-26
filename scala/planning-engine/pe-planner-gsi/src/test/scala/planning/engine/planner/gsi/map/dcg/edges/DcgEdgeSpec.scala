@@ -17,7 +17,7 @@ import cats.syntax.all.*
 import planning.engine.common.UnitSpecWithData
 import planning.engine.common.enums.EdgeType
 import planning.engine.common.enums.EdgeType.{LINK, THEN}
-import planning.engine.common.graph.edges.{IndexMap, Indexies, MeKey}
+import planning.engine.common.graph.edges.{IndexMap, Indexes, MeKey}
 import planning.engine.common.values.node.{HnId, HnIndex, MnId}
 import planning.engine.common.values.sample.SampleId
 import planning.engine.map.hidden.edge.HiddenEdge
@@ -49,7 +49,7 @@ class DcgEdgeSpec extends UnitSpecWithData:
     def makeDcgEdge(edge: HiddenEdge): DcgEdge[IO] = DcgEdge[IO](
       key = makeKey(edge.edgeType, edge.sourceId.asCon, edge.targetId.asAbs),
       samples = DcgSamples[IO](
-        edge.samples.map(s => s.sampleId -> Indexies(s.sourceIndex, s.targetIndex)).toMap,
+        edge.samples.map(s => s.sampleId -> Indexes(s.sourceIndex, s.targetIndex)).toMap,
       ).unsafeRunSync(),
     )
 

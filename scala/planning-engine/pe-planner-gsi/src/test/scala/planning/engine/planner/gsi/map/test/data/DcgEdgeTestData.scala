@@ -14,7 +14,7 @@ package planning.engine.planner.gsi.map.test.data
 
 import cats.effect.IO
 import cats.effect.unsafe.IORuntime
-import planning.engine.common.graph.edges.{IndexMap, Indexies, MeKey}
+import planning.engine.common.graph.edges.{IndexMap, Indexes, MeKey}
 import planning.engine.common.values.node.{HnIndex, MnId}
 import planning.engine.common.values.sample.SampleId
 import planning.engine.planner.gsi.map.dcg.edges.{DcgEdge, DcgSamples}
@@ -32,7 +32,7 @@ trait DcgEdgeTestData:
     IndexMap(mnIds.map(id => id -> HnIndex(10000000 + sId.value + id.value)).toMap)
 
   def makeDcgSamples(sId: SampleId, srcInd: HnIndex, trgInd: HnIndex): DcgSamples[IO] =
-    DcgSamples[IO](Map(sId -> Indexies(srcInd, trgInd))).unsafeRunSync()
+    DcgSamples[IO](Map(sId -> Indexes(srcInd, trgInd))).unsafeRunSync()
 
   def makeDcgSamples(srcId: MnId, trgId: MnId, sampleIds: Iterable[(SampleId, IndexMap)]): DcgSamples[IO] =
     DcgSamples[IO]
@@ -64,7 +64,7 @@ trait DcgEdgeTestData:
     def getAllSampleIds: Set[SampleId] = edgeMap.values.flatMap(_.samples.sampleIds).toSet
 
   extension (samples: DcgSamples[IO])
-    def getIndexies(sampleId: SampleId): Indexies = samples.indexies
+    def getIndexies(sampleId: SampleId): Indexes = samples.indexies
       .getOrElse(sampleId, throw AssertionError(s"Sample ID ${sampleId.value} not found in DcgSamples"))
 
     def getSrcIndex(sampleId: SampleId): HnIndex = getIndexies(sampleId).src

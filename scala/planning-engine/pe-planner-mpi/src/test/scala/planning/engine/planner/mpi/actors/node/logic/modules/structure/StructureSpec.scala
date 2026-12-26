@@ -15,7 +15,6 @@ package planning.engine.planner.mpi.actors.node.logic.modules.structure
 import cats.effect.IO
 import cats.effect.cps.*
 import org.scalatest.Assertion
-import planning.engine.common.enums.EdgeType
 import planning.engine.common.values.node.{HnIndex, MnId}
 import planning.engine.planner.mpi.actors.UnitSpecWithIOAndTestKit
 import planning.engine.planner.mpi.actors.node.data.State
@@ -32,10 +31,9 @@ class StructureSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
       import data.*
       async[IO]:
         srcNode.api.upsertEdgeSrc[IO](meRefSrc, props1).await
-        trgNodeFake.expectUpsertEdgeTrg mustBe (meRefSrc, props1)
 
         val State(struct, _) = srcNode.state
-        struct.outgoingMap mustBe Map(trgNodeMnId -> EdgeData(trgNodeFake.api, props1.keySet, EdgeType.LINK))
+        struct.outgoingMap mustBe Map(trgNodeMnId -> EdgeData(trgNodeFake.api, props1.keySet, meRefSrc.key))
         struct.sampleMap.keySet mustBe props1.keySet
         struct.sampleMap.values.map(_.props).toSet mustBe props1.values.toSet
         struct.sampleMap.values.map(_.index).toSet mustBe Set(1, 2, 3).map(HnIndex(_))
@@ -45,15 +43,11 @@ class StructureSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
       import data.*
       async[IO]:
         srcNode.api.upsertEdgeSrc[IO](meRefSrc, props1).await
-        trgNodeFake.expectUpsertEdgeTrg
-
         srcNode.api.upsertEdgeSrc[IO](meRefSrc, props2).await
         val allSampleIds = props1.keySet ++ props2.keySet
 
-        trgNodeFake.expectUpsertEdgeTrg mustBe (meRefSrc, props2)
-
         val State(struct, _) = srcNode.state
-        struct.outgoingMap mustBe Map(trgNodeMnId -> EdgeData(trgNodeFake.api, allSampleIds, EdgeType.LINK))
+        struct.outgoingMap mustBe Map(trgNodeMnId -> EdgeData(trgNodeFake.api, allSampleIds, meRefSrc.key))
         struct.sampleMap.keySet mustBe allSampleIds
         struct.sampleMap.values.map(_.props).toSet mustBe (props1.values.toSet ++ props2.values.toSet)
         struct.nextHnIndex mustBe 6L
@@ -77,7 +71,7 @@ class StructureSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
         trgNode.api.upsertEdgeTrg[IO](meRefTrg, props1).await
 
         val State(struct, _) = trgNode.state
-        struct.incomingMap mustBe Map(srcNodeMnId -> EdgeData(srcNodeFake.api, props1.keySet, EdgeType.LINK))
+        struct.incomingMap mustBe Map(srcNodeMnId -> EdgeData(srcNodeFake.api, props1.keySet, meRefTrg.key))
         struct.sampleMap.keySet mustBe props1.keySet
         struct.sampleMap.values.map(_.props).toSet mustBe props1.values.toSet
         struct.sampleMap.values.map(_.index).toSet mustBe Set(1, 2, 3).map(HnIndex(_))
@@ -117,8 +111,6 @@ class StructureSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
       import data.*
       async[IO]:
         srcNode.api.upsertEdgeSrc[IO](meRefSrc, props1).await
-        trgNodeFake.expectUpsertEdgeTrg
-
         srcNode.api.setSampleTotalCount[IO](10L).await
         val State(before, _) = srcNode.state
 

@@ -8,11 +8,12 @@
 || * * * * * * * * *   ||||||||||||
 | author: CAB |||||||||||||||||||||
 | website: github.com/alexcab |||||
-| created: 19.06.2026 |||||||||||*/
+| created: 2026-12-26 |||||||||||*/
 
-package planning.engine.planner.mpi.model.data.node
+package planning.engine.planner.mpi.model.data.edge
 
-import planning.engine.common.values.node.MnId
-import planning.engine.planner.mpi.actors.node.Node
+import planning.engine.common.graph.edges.MeKey
+import planning.engine.common.values.sample.SampleId
 
-final case class MnRef(id: MnId, ref: Node)
+// Represents an edge data in the map network graph.
+final case class Edge(key: MeKey, sampleIds: Set[SampleId])

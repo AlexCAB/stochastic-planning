@@ -34,7 +34,10 @@ private[manager] trait Edges:
         trgNode <- state.getNode(key.trg)
         samples <- state.getSamples(sampleIds)
         _ <- logInfo(s"[upsertEdge] key = $key, srcNode = $srcNode, trgNode = $trgNode, samples = $samples")
-        _ <- srcNode.upsertEdgeSrc(MeRef(key, srcNode, trgNode), samples.view.mapValues(_.props).toMap)
+        ref = MeRef(key, srcNode, trgNode)
+        props = samples.view.mapValues(_.props).toMap
+        _ <- srcNode.upsertEdgeSrc(ref, props)
+        _ <- trgNode.upsertEdgeTrg(ref, props)
       yield key
 
     for

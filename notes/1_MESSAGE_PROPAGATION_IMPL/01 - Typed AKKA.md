@@ -479,6 +479,8 @@ y#######
 1. It should render activation graph from `forest: ActiveForest`.
 2. It should look and have layout same as `SampleGraph`   
 
+❯ Write boilerplate (message, implantation in `ApiImpl`, handler in `Actor.setup`, logic method without implementation in `Structure`) code for `planning.engine.planner.mpi.actors.node.Node.dump(...)` method. 
+
 
 
 ##### TODO: 

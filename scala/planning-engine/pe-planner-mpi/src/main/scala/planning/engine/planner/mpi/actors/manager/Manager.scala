@@ -26,8 +26,9 @@ import planning.engine.planner.mpi.actors.manager.logic.{Actor, ApiImpl}
 import planning.engine.planner.mpi.actors.node.Node
 import planning.engine.planner.mpi.actors.planner.Planner
 import planning.engine.planner.mpi.actors.visualizer.Visualizer
-import planning.engine.planner.mpi.model.data.node.NodeData
-import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.data.node.{NodeData, Nodes}
+import planning.engine.planner.mpi.model.data.samples.{Sample, Samples}
+import planning.engine.planner.mpi.model.dump.MapDump.Graph
 import planning.engine.planner.mpi.repr.Representable
 
 private[mpi] trait Manager:
@@ -81,6 +82,16 @@ private[mpi] trait Manager:
       samples: Set[Sample.Gen],
       newNodes: Map[MnId.Nim, Option[IoValue]],
   )(using Scheduler): F[Map[SampleId, Sample.Gen]]
+
+  // Load nodes and samples from dump command:
+  // - Nodes will be strictly created with given IDs and data, with IDs uniqueness verification.
+  // - Samples will be added also with IDs uniqueness verification and edges upsert.
+  def load[F[_]: Async](nodes: Nodes, samples: Samples)(using Scheduler): F[Unit] = ???
+
+  // Dump current nodes and samples command:
+  // - First read all nodes (they are listed in the manager actor).
+  // - Ask each node for its edges and samples. From returned data build Graph, Samples objects.
+  def dump[F[_]: Async](using Scheduler): F[(Nodes, Graph, Samples)] = ???
 
   // Report an error that occurred in a NodeActor:
   // In simple implementation it will just terminate the manager actor and all its children nodes actors,

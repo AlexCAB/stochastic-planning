@@ -13,6 +13,7 @@
 package planning.engine.planner.mpi.test.data
 
 import org.mockito.scalatest.AsyncIdiomaticMockito
+import org.mockito.Mockito
 import planning.engine.common.UnitSpecWithData
 import planning.engine.common.values.io.{IoIndex, IoName}
 import planning.engine.common.values.node.{HnName, MnId}
@@ -75,6 +76,8 @@ trait NodeTestData extends AsyncIdiomaticMockito:
 
     def makeAbsNodeStub(id: MnId.Abs): Node.Abs =
       val st = mock[AbsNodeStub]
-      st.mnId returns id
+      // `st.mnId returns id` first calls `mnId` on the mock, and the default answer may return a mocked `MnId`
+      // for this value class typed method (ClassCastException). Stubbing in `doAnswer` style never calls it.
+      Mockito.doAnswer(_ => Long.box(id.value)).when(st).mnId
       st.data returns NodeData.Abs(None, None)
       st

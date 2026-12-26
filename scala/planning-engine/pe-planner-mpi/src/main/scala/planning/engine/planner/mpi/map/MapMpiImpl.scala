@@ -31,6 +31,7 @@ import planning.engine.planner.mpi.actors.visualizer.Visualizer
 import planning.engine.planner.mpi.model.data.map.Metadata
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.MapDump
 import planning.engine.planner.mpi.model.io.{IoVars, Variable}
 
 private[mpi] class MapMpiImpl[F[_]: {Async, LoggerFactory}](
@@ -61,6 +62,10 @@ private[mpi] class MapMpiImpl[F[_]: {Async, LoggerFactory}](
     mapState.evalUpdate:
       case Some(map) => s"Map network already initialized, $map".assertionError
       case None      => initMap
+
+  override def load(dump: MapDump): F[Unit] = ???
+
+  override def dump: F[MapDump] = ???
 
   override def reset(): F[Unit] =
     def cleanup(map: MapState): F[Option[MapState]] =

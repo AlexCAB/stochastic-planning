@@ -16,6 +16,7 @@ import cats.effect.IO
 import cats.effect.cps.*
 import planning.engine.common.UnitSpecWithData
 import planning.engine.common.enums.EdgeType
+import planning.engine.common.graph.edges.MeKey
 import planning.engine.common.values.node.MnId
 import planning.engine.common.values.sample.SampleId
 import planning.engine.planner.mpi.actors.node.Node
@@ -37,23 +38,28 @@ class LookupSpec extends UnitSpecWithData with NodeTestData:
     val node4: Node = makeNodeStub(MnId.Abs(4L))
     val node5: Node = makeNodeStub(MnId.Abs(5L))
 
-    def edge(neighbor: Node, et: EdgeType, sampleIds: SampleId*): (MnId, EdgeData) =
-      neighbor.mnId -> EdgeData(neighbor, sampleIds.toSet, et)
+    val thisMnId: MnId.Abs = MnId.Abs(100L)
+
+    def inEdge(neighbor: Node, et: EdgeType, sampleIds: SampleId*): (MnId, EdgeData) =
+      neighbor.mnId -> EdgeData(neighbor, sampleIds.toSet, MeKey(et, neighbor.mnId, thisMnId))
+
+    def outEdge(neighbor: Node, et: EdgeType, sampleIds: SampleId*): (MnId, EdgeData) =
+      neighbor.mnId -> EdgeData(neighbor, sampleIds.toSet, MeKey(et, thisMnId, neighbor.mnId))
 
     // Each edge group has distinct content, to make sure each method use the correct edges.
     val lookup: Lookup = Lookup(
       incoming = Map(
-        edge(node1, EdgeType.LINK, sId1, sId2),
-        edge(node2, EdgeType.LINK, sId2),
-        edge(node3, EdgeType.THEN, sId2, sId3),
-        edge(node4, EdgeType.THEN, sId3),
+        inEdge(node1, EdgeType.LINK, sId1, sId2),
+        inEdge(node2, EdgeType.LINK, sId2),
+        inEdge(node3, EdgeType.THEN, sId2, sId3),
+        inEdge(node4, EdgeType.THEN, sId3),
       ),
       outgoing = Map(
-        edge(node2, EdgeType.LINK, sId1),
-        edge(node3, EdgeType.LINK, sId3),
-        edge(node4, EdgeType.THEN, sId1),
-        edge(node1, EdgeType.THEN, sId2),
-        edge(node5, EdgeType.THEN, sId3),
+        outEdge(node2, EdgeType.LINK, sId1),
+        outEdge(node3, EdgeType.LINK, sId3),
+        outEdge(node4, EdgeType.THEN, sId1),
+        outEdge(node1, EdgeType.THEN, sId2),
+        outEdge(node5, EdgeType.THEN, sId3),
       ),
     )
 
@@ -65,12 +71,12 @@ class LookupSpec extends UnitSpecWithData with NodeTestData:
 
     // Outgoing LINK edges lead only to abstract nodes, THEN and incoming edges have to be ignored.
     val absLookup: Lookup = Lookup(
-      incoming = Map(edge(node1, EdgeType.LINK, sId1)),
+      incoming = Map(inEdge(node1, EdgeType.LINK, sId1)),
       outgoing = Map(
-        edge(absNode1, EdgeType.LINK, sId1),
-        edge(absNode2, EdgeType.LINK, sId2),
-        edge(absNode3, EdgeType.THEN, sId3),
-        edge(node1, EdgeType.THEN, sId1),
+        outEdge(absNode1, EdgeType.LINK, sId1),
+        outEdge(absNode2, EdgeType.LINK, sId2),
+        outEdge(absNode3, EdgeType.THEN, sId3),
+        outEdge(node1, EdgeType.THEN, sId1),
       ),
     )
 

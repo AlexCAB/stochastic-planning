@@ -15,4 +15,4 @@ package planning.engine.common.graph.edges
 import planning.engine.common.values.node.HnIndex
 
 // Represents the source and target random values indices of an edge in a graph.
-final case class Indexies(src: HnIndex, trg: HnIndex)
+final case class Indexes(src: HnIndex, trg: HnIndex)

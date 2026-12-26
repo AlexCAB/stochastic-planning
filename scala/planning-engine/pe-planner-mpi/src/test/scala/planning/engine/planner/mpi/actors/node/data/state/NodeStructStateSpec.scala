@@ -15,7 +15,6 @@ package planning.engine.planner.mpi.actors.node.data.state
 import cats.effect.IO
 import cats.effect.cps.*
 import planning.engine.common.UnitSpecWithData
-import planning.engine.common.enums.EdgeType
 import planning.engine.common.graph.edges.MeKey
 import planning.engine.common.values.node.{HnIndex, MnId}
 import planning.engine.common.values.sample.SampleId
@@ -83,7 +82,7 @@ class NodeStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTe
         val state = Struct.init.upsertEdgeSrc[IO](meRef1, props1).logValue(tn).await
 
         state.incomingMap mustBe Map.empty
-        state.outgoingMap mustBe Map(trgMnId1 -> EdgeData(trgNode1, props1.keySet, EdgeType.LINK))
+        state.outgoingMap mustBe Map(trgMnId1 -> EdgeData(trgNode1, props1.keySet, linkKey1))
         state.sampleMap.keySet mustBe props1.keySet
         state.sampleMap.values.map(_.props).toSet mustBe props1.values.toSet
         state.sampleMap.values.map(_.index).toSet mustBe Set(1, 2, 3).map(HnIndex(_))
@@ -99,7 +98,7 @@ class NodeStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTe
 
         val allSampleIds = props1.keySet ++ props2.keySet
 
-        state.outgoingMap mustBe Map(trgMnId1 -> EdgeData(trgNode1, allSampleIds, EdgeType.LINK))
+        state.outgoingMap mustBe Map(trgMnId1 -> EdgeData(trgNode1, allSampleIds, linkKey1))
         state.sampleMap.keySet mustBe allSampleIds
         state.sampleMap.values.map(_.props).toSet mustBe (props1.values.toSet ++ props2.values.toSet)
         state.nextHnIndex mustBe 6L
@@ -113,8 +112,8 @@ class NodeStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTe
           .await
 
         state.outgoingMap mustBe Map(
-          trgMnId1 -> EdgeData(trgNode1, props1.keySet, EdgeType.LINK),
-          trgMnId2 -> EdgeData(trgNode2, props2.keySet, EdgeType.LINK),
+          trgMnId1 -> EdgeData(trgNode1, props1.keySet, linkKey1),
+          trgMnId2 -> EdgeData(trgNode2, props2.keySet, linkKey2),
         )
         state.sampleMap.keySet mustBe props1.keySet ++ props2.keySet
         state.nextHnIndex mustBe 6L
@@ -147,7 +146,7 @@ class NodeStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTe
       async[IO]:
         val state = Struct.init.upsertEdgeTrg[IO](meRef1, props1).await
 
-        state.incomingMap mustBe Map(srcMnId1 -> EdgeData(srcNode1, props1.keySet, EdgeType.LINK))
+        state.incomingMap mustBe Map(srcMnId1 -> EdgeData(srcNode1, props1.keySet, linkKey1))
         state.outgoingMap mustBe Map.empty
         state.sampleMap.keySet mustBe props1.keySet
         state.sampleMap.values.map(_.props).toSet mustBe props1.values.toSet

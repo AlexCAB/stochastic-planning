@@ -30,13 +30,13 @@ private[manager] trait Samples extends Nodes with Edges:
   self: Actor.type =>
   import Message.*, MnId.Nim
 
-  private def groupedByEdgeKey(sampleMap: Map[SampleId, Sample.New]): Map[MeKey, Set[SampleId]] = sampleMap.toList
+  private def groupedByEdgeKey(sampleMap: Map[SampleId, Sample.Data]): Map[MeKey, Set[SampleId]] = sampleMap.toList
     .flatMap((sid, sample) => sample.edges.map(key => key -> sid))
     .groupBy(_._1)
     .map((key, pairs) => key -> pairs.map(_._2).toSet)
 
   private def addAllEdges[F[_]: S](
-      sampleMap: Map[SampleId, Sample.New],
+      sampleMap: Map[SampleId, Sample.Data],
       nodeMap: Map[Nim, Node],
       state: St,
   )(using d: Def, ctx: Ctx): F[Set[MeKey]] = ifNonEmpty(Set.empty, sampleMap):
@@ -56,12 +56,12 @@ private[manager] trait Samples extends Nodes with Edges:
 
   private def notifyVisualizer[F[_]: S](
       visualizer: Visualizer,
-      sampleMap: Map[SampleId, Sample.New],
+      sampleMap: Map[SampleId, Sample.Data],
       newNodeMap: Map[Nim, Node],
       foundNodes: Set[Node],
   )(using d: Def, ctx: Ctx): F[Unit] =
     // Nim ids in sample edges are replaced with MnIds of the created nodes, before building the sample.
-    def build(id: SampleId, raw: Sample.New, allNodes: Set[Node]): F[Sample] =
+    def build(id: SampleId, raw: Sample.Data, allNodes: Set[Node]): F[Sample] =
       for
         idsMap <- newNodeMap.view.mapValues(_.mnId).toMap.pure
         edgeKeys <- raw.edges.traverse(_.resolve(idsMap))

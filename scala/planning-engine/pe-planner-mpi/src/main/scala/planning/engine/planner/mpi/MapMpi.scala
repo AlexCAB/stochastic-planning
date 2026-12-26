@@ -24,11 +24,12 @@ import planning.engine.planner.mpi.map.MapMpiImpl
 import planning.engine.planner.mpi.model.data.map.Metadata
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.MapDump
 import planning.engine.planner.mpi.model.io.{IoVars, Variable}
 
 // Map actor adaptor, main purpose:
 // - Spawn and host actors network
-// - Adapting actors network to REST API exposed to the Python tools
+// - Adapting actors network to IO API exposed to the tools
 //
 // Actors parent-child graph:
 //                            ┌──────────┐
@@ -68,6 +69,12 @@ import planning.engine.planner.mpi.model.io.{IoVars, Variable}
 trait MapMpi[F[_]]:
   // Initialize the map network with given input and output variables, and optional visualization.
   def init(metadata: Metadata, inVars: Set[Variable.Input], outVars: Set[Variable.Output]): F[Unit]
+
+  // Load a map network from dump. Will fail if the map network is already initialized.
+  def load(dump: MapDump): F[Unit]
+
+  // Dump the current state of the map network.
+  def dump: F[MapDump]
 
   // Clean up the map network, stopping all actors and releasing resources.
   def reset(): F[Unit]

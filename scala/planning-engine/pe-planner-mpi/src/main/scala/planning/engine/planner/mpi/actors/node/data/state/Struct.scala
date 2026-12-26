@@ -14,8 +14,8 @@ package planning.engine.planner.mpi.actors.node.data.state
 
 import cats.syntax.all.*
 import cats.syntax.ext.*
-import planning.engine.common.enums.EdgeType
 import planning.engine.common.errors.*
+import planning.engine.common.graph.edges.MeKey
 import planning.engine.common.values.node.{HnIndex, MnId}
 import planning.engine.common.values.sample.SampleId
 import planning.engine.planner.mpi.actors.node.Node
@@ -47,27 +47,21 @@ private[node] final case class Struct(
 ) extends Representable:
   import Struct.*
 
-  // TODO: Approximate inference algorithm:
-  // TODO:   1. For each outgoingMap:
-  // TODO:     1.1. reCalcSamples = edgeData.sampleIds intersect with InferenceMsg.activeSampleIds
-  // TODO:     1.2. (probability, utility) = calculate based on reCalcSamples.map(_.values) and totalSamplesCount
-  // TODO:   2. outgoingMap.filter(probability * utility > threshold).foreach(send InferenceMsg to next Node)
-
   private def upsertEdgeMap[F[_]: MT](
       edgeMap: Map[MnId, EdgeData],
       mnId: MnId,
       node: Node,
       sampleIds: Set[SampleId],
-      et: EdgeType,
+      key: MeKey,
   ): F[Map[MnId, EdgeData]] = edgeMap.get(mnId) match
-    case Some(EdgeData(n, sIs, t)) if n == node && t == et =>
-      (edgeMap + (mnId -> EdgeData(n, sIs ++ sampleIds, t))).pure // If edge already exists, just update sample IDs.
+    case Some(EdgeData(n, sIs, k)) if n == node && k == key =>
+      (edgeMap + (mnId -> EdgeData(n, sIs ++ sampleIds, k))).pure // If edge already exists, just update sample IDs.
 
     case Some(EdgeData(n, _, t)) if n == node =>
-      s"Edge type mismatch: expected $t, got $et, for edge $mnId".assertionError
+      s"Edge type mismatch: expected $t, got $key, for edge $mnId".assertionError
 
     case Some(EdgeData(n, _, _)) => s"Edge reference mismatch: expected ${n.mnId}, got ${node.mnId}".assertionError
-    case None => (edgeMap + (mnId -> EdgeData(node, sampleIds, et))).pure // If edge does not exist, create a new one.
+    case None => (edgeMap + (mnId -> EdgeData(node, sampleIds, key))).pure // If edge does not exist, create a new one.
 
   private def upsertSampleMap[F[_]: MT](
       props: Map[SampleId, Sample.Props],
@@ -86,7 +80,7 @@ private[node] final case class Struct(
   def upsertEdgeSrc[F[_]: MT](meRef: MeRef, props: Map[SampleId, Sample.Props]): F[Struct] =
     for
       _ <- meRef.key.trg.assertEquals(meRef.trgNode.mnId, "Edge target node does not match meRef target")
-      newOutgoing <- upsertEdgeMap(outgoingMap, meRef.key.trg, meRef.trgNode, props.keySet, meRef.key.asEdgeType)
+      newOutgoing <- upsertEdgeMap(outgoingMap, meRef.key.trg, meRef.trgNode, props.keySet, meRef.key)
       (newSampleMap, newNextHnIndex) <- upsertSampleMap(props)
     yield this.copy(
       nextHnIndex = newNextHnIndex,
@@ -99,7 +93,7 @@ private[node] final case class Struct(
   def upsertEdgeTrg[F[_]: MT](meRef: MeRef, props: Map[SampleId, Sample.Props]): F[Struct] =
     for
       _ <- meRef.key.src.assertEquals(meRef.srcNode.mnId, "Edge source node does not match meRef source")
-      newIncoming <- upsertEdgeMap(incomingMap, meRef.key.src, meRef.srcNode, props.keySet, meRef.key.asEdgeType)
+      newIncoming <- upsertEdgeMap(incomingMap, meRef.key.src, meRef.srcNode, props.keySet, meRef.key)
       (newSampleMap, newNextHnIndex) <- upsertSampleMap(props)
     yield this.copy(
       nextHnIndex = newNextHnIndex,
@@ -112,7 +106,7 @@ private[node] final case class Struct(
   lazy val lookup: Lookup = Lookup(incomingMap, outgoingMap)
 
 private[node] object Struct:
-  final case class EdgeData(neighbor: Node, sampleIds: Set[SampleId], et: EdgeType)
+  final case class EdgeData(neighbor: Node, sampleIds: Set[SampleId], key: MeKey)
   final case class SampleData(index: HnIndex, props: Sample.Props)
 
   val init = Struct(1L, Map.empty, Map.empty, Map.empty, 0L)

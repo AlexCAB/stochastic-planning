@@ -23,7 +23,7 @@ import planning.engine.planner.mpi.actors.node.data.state.Struct.EdgeData
 
 private[node] final case class Lookup(incoming: Map[MnId, EdgeData], outgoing: Map[MnId, EdgeData]):
   private def buildNodeMap(m: Map[MnId, EdgeData], p: EdgeType => Boolean): Map[MnId, Node] = m
-    .values.filter(d => p(d.et)).map(d => d.neighbor.mnId -> d.neighbor).toMap
+    .values.filter(d => p(d.key.asEdgeType)).map(d => d.neighbor.mnId -> d.neighbor).toMap
 
   lazy val inLink: Map[MnId, Node] = buildNodeMap(incoming, _.isLink)
   lazy val outLink: Map[MnId, Node] = buildNodeMap(outgoing, _.isLink)
@@ -38,7 +38,7 @@ private[node] final case class Lookup(incoming: Map[MnId, EdgeData], outgoing: M
   def allOutAbsLink[F[_]: MT]: F[Set[Node.Abs]] = allAbsSet(outLink.values.toSet)
 
   private def buildSampleMap(m: Map[MnId, EdgeData], p: EdgeType => Boolean): Map[SampleId, Set[Node]] = m
-    .values.filter(d => p(d.et))
+    .values.filter(d => p(d.key.asEdgeType))
     .flatMap(d => d.sampleIds.map(_ -> d.neighbor))
     .groupMap((sId, _) => sId)((_, neighbor) => neighbor)
     .view.mapValues(_.toSet).toMap

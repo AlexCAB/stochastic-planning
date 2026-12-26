@@ -52,12 +52,9 @@ class ActiveForestSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
     lazy val inPath: ActivePath = ActivePath.init(srcNodeFake.conApi, Set(rootKey), initPu)
     lazy val activeSIds: Set[SampleId] = props1.keySet
 
-    // Add edge from the given src node to the given fake node and consume UpsertEdgeTrg message, sent to the fake node.
+    // Add edge from the given src node to the given fake node (the target end is upserted by the manager, not here).
     def addEdge(src: TestNode, trg: FakeNode, key: MeKey, props: Map[SampleId, Sample.Props]): IO[Unit] =
-      for
-        _ <- src.api.upsertEdgeSrc[IO](MeRef(key, src.api, trg.api), props)
-        _ <- IO.blocking(trg.expectUpsertEdgeTrg)
-      yield ()
+      src.api.upsertEdgeSrc[IO](MeRef(key, src.api, trg.api), props)
 
     def addLink(trg: FakeNode): IO[Unit] = addEdge(srcNode, trg, MeKey.Link(srcNodeMnId, trg.api.mnId), props1)
 

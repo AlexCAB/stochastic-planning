@@ -15,13 +15,13 @@ package planning.engine.planner.gsi.map.dcg.edges
 import cats.syntax.all.*
 import cats.syntax.ext.*
 import planning.engine.common.errors.*
-import planning.engine.common.graph.edges.{IndexMap, Indexies, MeKey}
+import planning.engine.common.graph.edges.{IndexMap, Indexes, MeKey}
 import planning.engine.common.values.node.HnIndex
 import planning.engine.common.values.sample.SampleId
 import planning.engine.map.hidden.edge.HiddenEdge.SampleIndexies
 
 final case class DcgSamples[F[_]: MT](
-    indexies: Map[SampleId, Indexies],
+    indexies: Map[SampleId, Indexes],
 ):
   lazy val size: Int = indexies.size
   lazy val isEmpty: Boolean = indexies.isEmpty
@@ -46,9 +46,9 @@ object DcgSamples:
   def empty[F[_]: MT]: DcgSamples[F] = new DcgSamples(Map.empty)
 
   def apply[F[_]: MT](sId: SampleId, srcInd: HnIndex, trgInd: HnIndex): DcgSamples[F] =
-    new DcgSamples(Map(sId -> Indexies(srcInd, trgInd)))
+    new DcgSamples(Map(sId -> Indexes(srcInd, trgInd)))
 
-  def apply[F[_]: MT](indexies: Map[SampleId, Indexies]): F[DcgSamples[F]] =
+  def apply[F[_]: MT](indexies: Map[SampleId, Indexes]): F[DcgSamples[F]] =
     for
       _ <- indexies.map((_, i) => i.src).assertDistinct("Map edge can't have duplicate source index")
       _ <- indexies.map((_, i) => i.trg).assertDistinct("Map edge can't have duplicate target index")
@@ -57,7 +57,7 @@ object DcgSamples:
   def fromSamples[F[_]: MT](samples: Iterable[SampleIndexies]): F[DcgSamples[F]] =
     for
       _ <- samples.map(_.sampleId).assertDistinct("Map edge can't have duplicate sample")
-      indexies = samples.map(s => s.sampleId -> Indexies(s.sourceIndex, s.targetIndex)).toMap
+      indexies = samples.map(s => s.sampleId -> Indexes(s.sourceIndex, s.targetIndex)).toMap
       dcgSamples <- DcgSamples(indexies)
     yield dcgSamples
 

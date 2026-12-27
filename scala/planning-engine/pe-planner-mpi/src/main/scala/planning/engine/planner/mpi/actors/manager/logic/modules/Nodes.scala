@@ -34,7 +34,7 @@ private[manager] trait Nodes:
       .map((data, _))
 
     for
-      (newNodes, newState) <- state.withNewNodes(data, spawnNode)
+      (newNodes, newState) <- state.mapStructR(_.withNewNodes(data, spawnNode))
       dataMap = newNodes.values.map((d, n) => n.mnId -> d).toMap
       nodeMap = newNodes.values.map((_, n) => n.mnId -> n).toMap
       resMap = newNodes.map((id, d) => id -> d._2)
@@ -50,7 +50,7 @@ private[manager] trait Nodes:
     def findNodesByNames: F[(Map[Nim, Node], Map[Nim, NodeData])] = data
       .foldM((Map[Nim, Node](), Map[Nim, NodeData]())):
         case ((nAcc, dAcc), (id, nd)) if nd.name.isDefined =>
-          state.findByName(nd.name.get).map:
+          state.struct.findByName(nd.name.get).map:
             case Some(node) => (nAcc + (id -> node), dAcc)
             case None       => (nAcc, dAcc + (id -> nd))
         case ((nAcc, dAcc), (id, nd)) => (nAcc, dAcc + (id -> nd)).pure

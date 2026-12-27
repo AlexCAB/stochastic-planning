@@ -21,7 +21,8 @@ import planning.engine.planner.mpi.actors.node.data.State
 import planning.engine.planner.mpi.actors.node.data.state.Struct.EdgeData
 import planning.engine.planner.mpi.actors.node.data.state.Struct
 import planning.engine.planner.mpi.actors.node.{Node, WithTestNode}
-import planning.engine.planner.mpi.model.data.edge.MeRef
+import planning.engine.planner.mpi.model.data.edge.{Edge, MeRef}
+import planning.engine.planner.mpi.model.dump.DumpId
 
 class StructureSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
   private class CaseData extends Case with WithNodes
@@ -97,6 +98,28 @@ class StructureSpec extends UnitSpecWithIOAndTestKit with WithTestNode:
         val (source, err) = fakeManager.expectReportedError
         source mustBe trgNode.api
         err.getMessage must include("Given node does not match this node")
+
+  "State.dump(...)" should:
+    "send incoming and outgoing edges of the node to the manager" in newCase[CaseData]: (_, data) =>
+      import data.*
+      async[IO]:
+        val thenRef = MeRef(thenKey, trgNodeFake.api, srcNode.api)
+
+        srcNode.api.upsertEdgeSrc[IO](meRefSrc, props1).await
+        srcNode.api.upsertEdgeTrg[IO](thenRef, props2).await
+        srcNode.api.dump[IO](DumpId(7L)).await
+
+        fakeManager.expectNodeDumped mustBe (
+          DumpId(7L),
+          srcNode.api.mnId,
+          Set(Edge(linkKey, props1.keySet), Edge(thenKey, props2.keySet)),
+        )
+
+    "send no edges when the node has none" in newCase[CaseData]: (_, data) =>
+      import data.*
+      srcNode.api.dump[IO](DumpId(8L)).asserting(_ =>
+        fakeManager.expectNodeDumped mustBe (DumpId(8L), srcNode.api.mnId, Set.empty),
+      )
 
   "State.setSampleTotalCount(...)" should:
     "set total samples count in the struct state" in newCase[CaseData]: (_, data) =>

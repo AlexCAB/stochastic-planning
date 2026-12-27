@@ -22,7 +22,7 @@ import planning.engine.planner.mpi.actors.node.Node
 import planning.engine.planner.mpi.actors.node.data.parts.Lookup
 import planning.engine.planner.mpi.actors.node.data.state.Struct.EdgeData
 import planning.engine.planner.mpi.actors.node.data.state.Struct
-import planning.engine.planner.mpi.model.data.edge.MeRef
+import planning.engine.planner.mpi.model.data.edge.{Edge, MeRef}
 import planning.engine.planner.mpi.model.data.samples.Sample
 import planning.engine.planner.mpi.test.data.{EdgeTestData, NodeTestData}
 
@@ -63,6 +63,12 @@ class NodeStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTe
     val outLinkRef2: MeRef = MeRef(MeKey.Link(thisMnId, outThenMnId), thisNode, outThenNode)
     val inThenRef: MeRef = MeRef(MeKey.Then(inThenMnId, thisMnId), inThenNode, thisNode)
     val outThenRef: MeRef = MeRef(MeKey.Then(thisMnId, outThenMnId), thisNode, outThenNode)
+    val loopRef: MeRef = MeRef(MeKey.Link(thisMnId, thisMnId), thisNode, thisNode)
+
+    val sampleIds: Set[SampleId] = props1.keySet
+
+    def structWithIncoming(mnId: MnId, data: EdgeData): Struct = Struct.init.copy(incomingMap = Map(mnId -> data))
+    def structWithOutgoing(mnId: MnId, data: EdgeData): Struct = Struct.init.copy(outgoingMap = Map(mnId -> data))
 
   "State.init" should:
     "have empty maps, zero total sample count and nextHnIndex starting at 1" in newCase[CaseData]: (tn, _) =>
@@ -157,6 +163,110 @@ class NodeStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTe
     "update only the totalSamplesCount field" in newCase[CaseData]: (_, _) =>
       Struct.init.withTotalSamplesCount[IO](42L)
         .asserting(_ mustBe Struct.init.copy(totalSamplesCount = 42L))
+
+  "State.verifyConsistency(...)" should:
+    "succeed for the initial state" in newCase[CaseData]: (_, data) =>
+      import data.*
+      Struct.init.verifyConsistency[IO](thisMnId).asserting(_ mustBe ())
+
+    "succeed for incoming and outgoing edges of both types" in newCase[CaseData]: (_, data) =>
+      import data.*
+      Struct.init.upsertEdgeTrg[IO](inLinkRef, props1)
+        .flatMap(_.upsertEdgeSrc[IO](outLinkRef1, props1))
+        .flatMap(_.upsertEdgeTrg[IO](inThenRef, props2))
+        .flatMap(_.upsertEdgeSrc[IO](outThenRef, props2))
+        .flatMap(_.verifyConsistency[IO](thisMnId))
+        .asserting(_ mustBe ())
+
+    "succeed for a loop edge with the same data in both maps" in newCase[CaseData]: (_, data) =>
+      import data.*
+      Struct.init.upsertEdgeSrc[IO](loopRef, props1)
+        .flatMap(_.upsertEdgeTrg[IO](loopRef, props1))
+        .flatMap(_.verifyConsistency[IO](thisMnId))
+        .asserting(_ mustBe ())
+
+    "fail when an incoming map key is not the neighbor MnId" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      structWithIncoming(inThenMnId, EdgeData(inLinkNode, sampleIds, inLinkRef.key))
+        .verifyConsistency[IO](thisMnId)
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Key MnId is not neighbor MnId"))
+
+    "fail when an incoming edge source is not the neighbor" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      structWithIncoming(inLinkMnId, EdgeData(inLinkNode, sampleIds, inThenRef.key))
+        .verifyConsistency[IO](thisMnId)
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Edge source MnId does not match neighbor MnId"))
+
+    "fail when an incoming edge target is not this node" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      structWithIncoming(inLinkMnId, EdgeData(inLinkNode, sampleIds, inLinkRef.key))
+        .verifyConsistency[IO](outLinkMnId)
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Edge target MnId does not match this node MnId"))
+
+    "fail when an outgoing map key is not the neighbor MnId" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      structWithOutgoing(outThenMnId, EdgeData(outLinkNode, sampleIds, outLinkRef1.key))
+        .verifyConsistency[IO](thisMnId)
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Key MnId is not neighbor MnId"))
+
+    "fail when an outgoing edge source is not this node" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      structWithOutgoing(outLinkMnId, EdgeData(outLinkNode, sampleIds, outLinkRef1.key))
+        .verifyConsistency[IO](inLinkMnId)
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Edge source MnId does not match this node MnId"))
+
+    "fail when an outgoing edge target is not the neighbor" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      structWithOutgoing(outLinkMnId, EdgeData(outLinkNode, sampleIds, outThenRef.key))
+        .verifyConsistency[IO](thisMnId)
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Edge target MnId does not match neighbor MnId"))
+
+    "fail when a loop edge has different data in incoming and outgoing maps" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      Struct.init.upsertEdgeSrc[IO](loopRef, props1)
+        .flatMap(_.upsertEdgeTrg[IO](loopRef, props2))
+        .flatMap(_.verifyConsistency[IO](thisMnId))
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Loop edge data mismatch"))
+
+  "State.getAllEdges(...)" should:
+    "be empty for the initial state" in newCase[CaseData]: (_, data) =>
+      import data.*
+      Struct.init.getAllEdges(thisMnId)[IO].asserting(_ mustBe Set.empty)
+
+    "return a loop edge once" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      Struct.init.upsertEdgeSrc[IO](loopRef, props1)
+        .flatMap(_.upsertEdgeTrg[IO](loopRef, props1))
+        .flatMap(_.getAllEdges(thisMnId)[IO])
+        .logValue(tn)
+        .asserting(_ mustBe Set(Edge(loopRef.key, props1.keySet)))
+
+    "fail when the structure is not consistent with the given node MnId" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      Struct.init.upsertEdgeSrc[IO](outLinkRef1, props1)
+        .flatMap(_.getAllEdges(inLinkMnId)[IO])
+        .logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Edge source MnId does not match this node MnId"))
+
+    "collect both incoming and outgoing edges with their sample IDs" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      Struct.init.upsertEdgeTrg[IO](inLinkRef, props1)
+        .flatMap(_.upsertEdgeSrc[IO](outLinkRef1, props1))
+        .flatMap(_.upsertEdgeSrc[IO](outThenRef, props2))
+        .flatMap(_.getAllEdges(thisMnId)[IO])
+        .logValue(tn)
+        .asserting(_ mustBe Set(
+          Edge(inLinkRef.key, props1.keySet),
+          Edge(outLinkRef1.key, props1.keySet),
+          Edge(outThenRef.key, props2.keySet),
+        ))
 
   "State.lookup" should:
     "group sample neighbors by edge direction and type" in newCase[CaseData]: (tn, data) =>

@@ -34,6 +34,13 @@ private[node] trait Structure:
       _ <- logInfo(s"[AddEdgeTrg] Added incoming edge from ref = ${msg.ref}")
     yield newState
 
+  private[node] def doDump[F[_]: S](msg: Dump, state: St)(using d: Def, ctx: Ctx): F[St] =
+    for
+      edges <- state.struct.getAllEdges(d.id)
+      _ <- d.actors.manager.nodeDumped[F](msg.dumpId, d.id, edges)
+      _ <- logInfo(s"[Dump] Sent ${edges.size} edges to the manager, dumpId = ${msg.dumpId}")
+    yield state
+
   private[node] def doSetSampleTotalCount[F[_]: S](msg: SetSampleTotalCount, state: St)(using Ctx): F[St] =
     for
       _ <- logInfo(s"[SetSampleTotalCount] Setting total sample count to ${msg.count}")

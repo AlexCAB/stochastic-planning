@@ -26,9 +26,11 @@ import planning.engine.planner.mpi.actors.manager.logic.{Actor, ApiImpl}
 import planning.engine.planner.mpi.actors.node.Node
 import planning.engine.planner.mpi.actors.planner.Planner
 import planning.engine.planner.mpi.actors.visualizer.Visualizer
-import planning.engine.planner.mpi.model.data.node.{NodeData, Nodes}
-import planning.engine.planner.mpi.model.data.samples.{Sample, Samples}
-import planning.engine.planner.mpi.model.dump.MapDump.Graph
+import planning.engine.planner.mpi.model.data.edge.Edge
+import planning.engine.planner.mpi.model.data.node.NodeData
+import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.DumpId
+import planning.engine.planner.mpi.model.dump.MapDump.{Graph, Nodes, Samples}
 import planning.engine.planner.mpi.repr.Representable
 
 private[mpi] trait Manager:
@@ -89,9 +91,14 @@ private[mpi] trait Manager:
   def load[F[_]: Async](nodes: Nodes, samples: Samples)(using Scheduler): F[Unit] = ???
 
   // Dump current nodes and samples command:
-  // - First read all nodes (they are listed in the manager actor).
-  // - Ask each node for its edges and samples. From returned data build Graph, Samples objects.
-  def dump[F[_]: Async](using Scheduler): F[(Nodes, Graph, Samples)] = ???
+  // - Snapshot nodes and samples listed in the manager state at the moment of the command.
+  // - Send `Node.dump(...)` to each node of the snapshot and collect edges returned with `nodeDumped(...)`,
+  //   the manager is not blocked meanwhile and keeps handling other messages.
+  // - When all nodes answered, build Nodes, Graph, Samples objects from the collected data and reply.
+  def dump[F[_]: Async](using Scheduler): F[(Nodes, Graph, Samples)]
+
+  // Edges of the node, sent by a NodeActor as the answer to `Node.dump(dumpId)`.
+  def nodeDumped[F[_]: MT](dumpId: DumpId, mnId: MnId, edges: Set[Edge]): F[Unit]
 
   // Report an error that occurred in a NodeActor:
   // In simple implementation it will just terminate the manager actor and all its children nodes actors,

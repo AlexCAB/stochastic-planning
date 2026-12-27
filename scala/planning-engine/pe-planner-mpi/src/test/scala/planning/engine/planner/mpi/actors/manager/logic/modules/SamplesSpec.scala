@@ -20,7 +20,7 @@ import planning.engine.common.values.node.MnId
 import planning.engine.planner.mpi.actors.UnitSpecWithIOAndTestKit
 import planning.engine.planner.mpi.actors.manager.WithTestManager
 import planning.engine.planner.mpi.actors.manager.data.State
-import planning.engine.planner.mpi.actors.manager.data.State.SampleData
+import planning.engine.planner.mpi.actors.manager.data.state.Struct.SampleData
 import planning.engine.planner.mpi.actors.node.TestNode.stateTyped
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
@@ -34,7 +34,7 @@ class SamplesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with Edg
     lazy val conIoValue: IoValue = IoValue(inVar.name, IoIndex(0))
 
     // Total samples count set on each node by the SetSampleTotalCount message.
-    def totalSamplesCounts(state: State): Map[MnId, Long] = state.nodeRefMap
+    def totalSamplesCounts(state: State): Map[MnId, Long] = state.struct.nodeRefMap
       .map((mnId, node) => mnId -> node.stateTyped._1._5)
 
   "Manager.addManSamples(...)" should:
@@ -60,27 +60,28 @@ class SamplesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with Edg
         fakePlanner.probe.expectNoMessage(200.millis)
 
         val state = manager.state
-        state.nodeRefMap.keySet mustBe Set(conMnId, absMnId)
+        state.struct.nodeRefMap.keySet mustBe Set(conMnId, absMnId)
 
         shownSamples mustBe Set(Sample(
           id = sampleId,
           props = sample.props,
           info = Some(sample.info),
           edges = Set(MeKey.Link(conMnId, absMnId)),
-          nodes = Map(conMnId -> state.nodeRefMap(conMnId).data, absMnId -> state.nodeRefMap(absMnId).data),
+          nodes =
+            Map(conMnId -> state.struct.nodeRefMap(conMnId).data, absMnId -> state.struct.nodeRefMap(absMnId).data),
         ))
 
-        state.sampleDataMap mustBe Map(sampleId -> SampleData(
+        state.struct.sampleDataMap mustBe Map(sampleId -> SampleData(
           sample.props,
           Some(sample.info),
-          Set(state.nodeRefMap(conMnId), state.nodeRefMap(absMnId)),
+          Set(state.struct.nodeRefMap(conMnId), state.struct.nodeRefMap(absMnId)),
         ))
 
-        val ((_, _, srcOutgoing, _, _), _) = state.nodeRefMap(conMnId).stateTyped
+        val ((_, _, srcOutgoing, _, _), _) = state.struct.nodeRefMap(conMnId).stateTyped
         srcOutgoing.keySet mustBe Set(absMnId)
         srcOutgoing(absMnId).sampleIds mustBe Set(sampleId)
 
-        val ((_, trgIncoming, _, _, _), _) = state.nodeRefMap(absMnId).stateTyped
+        val ((_, trgIncoming, _, _, _), _) = state.struct.nodeRefMap(absMnId).stateTyped
         trgIncoming.keySet mustBe Set(conMnId)
         trgIncoming(conMnId).sampleIds mustBe Set(sampleId)
 
@@ -103,16 +104,17 @@ class SamplesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with Edg
         fakePlanner.probe.expectNoMessage(200.millis)
 
         val state = managerOneConNode.state
-        state.nodeRefMap.keySet mustBe Set(conMnId, absMnId)
+        state.struct.nodeRefMap.keySet mustBe Set(conMnId, absMnId)
 
         shownSamples mustBe Set(Sample(
           id = added.keySet.head,
           props = sample.props,
           info = Some(sample.info),
           edges = Set(MeKey.Link(conMnId, absMnId)),
-          nodes = Map(conMnId -> state.nodeRefMap(conMnId).data, absMnId -> state.nodeRefMap(absMnId).data),
+          nodes =
+            Map(conMnId -> state.struct.nodeRefMap(conMnId).data, absMnId -> state.struct.nodeRefMap(absMnId).data),
         ))
-        state.nextMnId mustBe 3L
+        state.struct.nextMnId mustBe 3L
         totalSamplesCounts(state) mustBe Map(conMnId -> 1L, absMnId -> 1L)
 
     "add only nodes when samples is empty" in newCase[CaseData]: (tn, data) =>
@@ -127,8 +129,8 @@ class SamplesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with Edg
         fakePlanner.probe.expectNoMessage(200.millis)
 
         val state = manager.state
-        state.nodeRefMap.keySet mustBe Set(conMnId)
-        state.sampleDataMap mustBe Map.empty
+        state.struct.nodeRefMap.keySet mustBe Set(conMnId)
+        state.struct.sampleDataMap mustBe Map.empty
         totalSamplesCounts(state) mustBe Map(conMnId -> 0L)
 
     "terminate when a sample edge references a Nim id not present in the nodes map" in newCase[CaseData]: (tn, data) =>
@@ -173,23 +175,24 @@ class SamplesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with Edg
           fakePlanner.probe.expectNoMessage(200.millis)
 
           val state = managerOneConNode.state
-          state.nodeRefMap.keySet mustBe Set(conMnId, absMnId)
+          state.struct.nodeRefMap.keySet mustBe Set(conMnId, absMnId)
 
           shownSamples mustBe Set(Sample(
             id = sampleId,
             props = sample.props,
             info = None,
             edges = Set(MeKey.Link(conMnId, absMnId)),
-            nodes = Map(conMnId -> state.nodeRefMap(conMnId).data, absMnId -> state.nodeRefMap(absMnId).data),
+            nodes =
+              Map(conMnId -> state.struct.nodeRefMap(conMnId).data, absMnId -> state.struct.nodeRefMap(absMnId).data),
           ))
 
-          state.sampleDataMap mustBe Map(sampleId -> SampleData(
+          state.struct.sampleDataMap mustBe Map(sampleId -> SampleData(
             sample.props,
             None,
-            Set(state.nodeRefMap(conMnId), state.nodeRefMap(absMnId)),
+            Set(state.struct.nodeRefMap(conMnId), state.struct.nodeRefMap(absMnId)),
           ))
 
-          val ((_, _, srcOutgoing, _, _), _) = state.nodeRefMap(conMnId).stateTyped
+          val ((_, _, srcOutgoing, _, _), _) = state.struct.nodeRefMap(conMnId).stateTyped
           srcOutgoing.keySet mustBe Set(absMnId)
           srcOutgoing(absMnId).sampleIds mustBe Set(sampleId)
 
@@ -207,7 +210,7 @@ class SamplesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with Edg
         fakePlanner.probe.expectNoMessage(200.millis)
 
         val state = manager.state
-        state.nodeRefMap.keySet mustBe Set(conMnId)
+        state.struct.nodeRefMap.keySet mustBe Set(conMnId)
         totalSamplesCounts(state) mustBe Map(conMnId -> 0L)
 
     "terminate when a sample edge references a Nim id not present in newNodes" in newCase[CaseData]: (tn, data) =>

@@ -24,8 +24,11 @@ import planning.engine.planner.mpi.actors.ApiBase
 import planning.engine.planner.mpi.actors.manager.Manager
 import planning.engine.planner.mpi.actors.manager.data.Message
 import planning.engine.planner.mpi.actors.node.Node
+import planning.engine.planner.mpi.model.data.edge.Edge
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.DumpId
+import planning.engine.planner.mpi.model.dump.MapDump.{Graph, Nodes, Samples}
 import planning.engine.planner.mpi.repr.Representable
 
 private[manager] final case class ApiImpl(actor: Actor.Ref) extends ApiBase[Actor.Msg] with Manager:
@@ -57,6 +60,12 @@ private[manager] final case class ApiImpl(actor: Actor.Ref) extends ApiBase[Acto
       actor.askF[F, GenSamplesAdded](ref => AddGenSamples(samples, newNodes, ref)).map(_.samples)
     else
       Map.empty.pure
+
+  override def dump[F[_]: Async](using Scheduler): F[(Nodes, Graph, Samples)] =
+    actor.askF[F, Dumped](ref => Dump(ref)).map(d => (d.nodes, d.graph, d.samples))
+
+  override def nodeDumped[F[_]: MT](dumpId: DumpId, mnId: MnId, edges: Set[Edge]): F[Unit] =
+    actor.tellF(NodeDumped(dumpId, mnId, edges))
 
   override def reportError[F[_]: MT](source: Node, msg: Option[Representable], err: Throwable): F[Unit] =
     actor.tellF(NodeActorError(source, msg, err))

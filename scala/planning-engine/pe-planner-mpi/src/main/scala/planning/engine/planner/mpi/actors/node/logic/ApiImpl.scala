@@ -26,6 +26,7 @@ import planning.engine.planner.mpi.actors.node.data.parts.ActivePath
 import planning.engine.planner.mpi.model.data.edge.MeRef
 import planning.engine.planner.mpi.model.data.node.*
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.DumpId
 
 private[node] abstract class ApiImpl extends ApiBase[Actor.Msg] with Node:
   import Message.*
@@ -37,6 +38,8 @@ private[node] abstract class ApiImpl extends ApiBase[Actor.Msg] with Node:
 
   override def upsertEdgeTrg[F[_]: MT](ref: MeRef, props: Map[SampleId, Sample.Props]): F[Unit] =
     actor.tellF(UpsertEdgeTrg(ref, props))
+
+  override def dump[F[_]: MT](dumpId: DumpId): F[Unit] = actor.tellF(Dump(dumpId))
 
   override def setSampleTotalCount[F[_]: MT](totalCount: Long): F[Unit] = actor.tellF(SetSampleTotalCount(totalCount))
 

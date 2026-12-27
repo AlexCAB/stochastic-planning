@@ -30,9 +30,9 @@ private[manager] trait Edges:
   )(using d: Def, ctx: Ctx): F[Set[MeKey]] = ifNonEmpty(Set.empty, edges):
     def upsert(key: MeKey, sampleIds: Set[SampleId]): F[MeKey] =
       for
-        srcNode <- state.getNode(key.src)
-        trgNode <- state.getNode(key.trg)
-        samples <- state.getSamples(sampleIds)
+        srcNode <- state.struct.getNode(key.src)
+        trgNode <- state.struct.getNode(key.trg)
+        samples <- state.struct.getSamples(sampleIds)
         _ <- logInfo(s"[upsertEdge] key = $key, srcNode = $srcNode, trgNode = $trgNode, samples = $samples")
         ref = MeRef(key, srcNode, trgNode)
         props = samples.view.mapValues(_.props).toMap

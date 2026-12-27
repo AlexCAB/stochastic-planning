@@ -42,7 +42,7 @@ class EdgesSpec extends UnitSpecWithIOAndTestKit with WithTestManager with EdgeT
 
         fakeVisualizer.expectShowEdgesAdded mustBe Set(meKey)
 
-        val nodeMap = manager.state.nodeRefMap
+        val nodeMap = manager.state.struct.nodeRefMap
 
         val ((_, _, srcOutgoing, _, _), _) = nodeMap(srcId).stateTyped
         srcOutgoing.keySet mustBe Set(trgId)

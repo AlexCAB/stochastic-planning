@@ -61,8 +61,8 @@ class ErrorsSpec extends UnitSpecIO:
       ).assertThrowsWithMessage[AssertionError]("Elements are not distinct, seq: 1,2,2,3,4, duplicates: 2")
 
   "assertOneElement" should:
-    "complete successfully when the sequence has exactly one element" in: _ =>
-      List(1).assertOneElement[IO]("Sequence must have one element").assertNoException
+    "return the element when the sequence has exactly one element" in: _ =>
+      List(1).assertOneElement[IO]("Sequence must have one element").asserting(_ mustBe 1)
 
     "raise an error when the sequence is empty" in: _ =>
       List.empty[Int]

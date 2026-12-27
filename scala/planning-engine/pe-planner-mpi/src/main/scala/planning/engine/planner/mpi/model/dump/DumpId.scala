@@ -8,13 +8,15 @@
 || * * * * * * * * *   ||||||||||||
 | author: CAB |||||||||||||||||||||
 | website: github.com/alexcab |||||
-| created: 2026-12-26 |||||||||||*/
+| created: 2026-12-27 |||||||||||*/
 
-package planning.engine.planner.mpi.model.data.node
+package planning.engine.planner.mpi.model.dump
 
-import planning.engine.common.values.node.MnId
+opaque type DumpId = Long
 
-final case class Nodes(
-    con: Map[MnId.Con, NodeData.Con],
-    abs: Map[MnId.Abs, NodeData.Abs],
-)
+object DumpId:
+  def apply(id: Long): DumpId = id
+  def init: DumpId = 0L
+
+  extension (id: DumpId)
+    def next: DumpId = id + 1

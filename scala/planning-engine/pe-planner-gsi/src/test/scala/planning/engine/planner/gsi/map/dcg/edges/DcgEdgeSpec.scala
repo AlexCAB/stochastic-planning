@@ -28,8 +28,8 @@ class DcgEdgeSpec extends UnitSpecWithData:
   private class CaseData extends Case:
     lazy val n1 = HnId(1)
     lazy val n2 = HnId(2)
-    lazy val conN1 = n1.asCon
-    lazy val absN2 = n2.asAbs
+    lazy val conN1: MnId.Con = n1.asCon
+    lazy val absN2: MnId.Abs = n2.asAbs
 
     def makeHiddenEdge(et: EdgeType, sId: Int): HiddenEdge = HiddenEdge(
       edgeType = et,

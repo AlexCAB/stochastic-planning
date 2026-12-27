@@ -19,8 +19,11 @@ import planning.engine.common.values.node.MnId
 import planning.engine.common.values.sample.SampleId
 import planning.engine.planner.mpi.actors.Base.WithSender
 import planning.engine.planner.mpi.actors.node.Node
+import planning.engine.planner.mpi.model.data.edge.Edge
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.DumpId
+import planning.engine.planner.mpi.model.dump.MapDump.{Graph, Nodes, Samples}
 import planning.engine.planner.mpi.repr.Representable
 
 private[manager] sealed trait Message extends Representable
@@ -59,6 +62,12 @@ private[manager] object Message:
   ) extends Command[GenSamplesAdded]
 
   final case class GenSamplesAdded(samples: Map[SampleId, Sample.Gen]) extends Result
+
+  final case class Dump(sender: ActorRef[Dumped]) extends Command[Dumped]
+  final case class Dumped(nodes: Nodes, graph: Graph, samples: Samples) extends Result
+
+  // Sent from NodeActor to ManagerActor as the answer to the dump request with the given ID.
+  final case class NodeDumped(dumpId: DumpId, mnId: MnId, edges: Set[Edge]) extends Message
 
   // Sent from NodeActor to ManagerActor in case of any error.
   final case class NodeActorError(nodeRef: Node, msg: Option[Representable], err: Throwable) extends Message

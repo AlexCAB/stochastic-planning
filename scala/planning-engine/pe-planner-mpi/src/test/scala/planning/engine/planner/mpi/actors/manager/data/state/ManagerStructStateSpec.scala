@@ -10,7 +10,7 @@
 | website: github.com/alexcab |||||
 | created: 30.06.2026 |||||||||||*/
 
-package planning.engine.planner.mpi.actors.manager.data
+package planning.engine.planner.mpi.actors.manager.data.state
 
 import cats.effect.IO
 import cats.effect.cps.*
@@ -18,24 +18,24 @@ import planning.engine.common.UnitSpecWithData
 import planning.engine.common.values.node.{HnName, MnId}
 import planning.engine.common.values.sample.SampleId
 import planning.engine.common.values.text.{Description, Name}
-import planning.engine.planner.mpi.actors.manager.data.State.SampleData
+import planning.engine.planner.mpi.actors.manager.data.state.Struct.SampleData
 import planning.engine.planner.mpi.actors.node.Node
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
 import planning.engine.planner.mpi.test.data.{EdgeTestData, NodeTestData}
 
-class StateSpec extends UnitSpecWithData with NodeTestData with EdgeTestData:
+class ManagerStructStateSpec extends UnitSpecWithData with NodeTestData with EdgeTestData:
   private class CaseData extends Case with WithMapNode with WithMapEdge:
-    lazy val stateEmpty: State = State.init
+    lazy val stateEmpty: Struct = Struct.init
 
     def spawnNode(rawId: Long, data: NodeData): IO[(NodeData, Node)] =
       IO.pure((data, makeNodeStub(data.nodeType.toMnId(rawId), data.name)))
 
-    lazy val (conNodesMap, stateWithConNode): (Map[MnId.Nim, (NodeData, Node)], State) = stateEmpty
+    lazy val (conNodesMap, stateWithConNode): (Map[MnId.Nim, (NodeData, Node)], Struct) = stateEmpty
       .withNewNodes[IO](Map(nim1 -> conNodeData), spawnNode)
       .unsafeRunSync()
 
-    lazy val (nodesMap, stateWithNodes): (Map[MnId.Nim, (NodeData, Node)], State) = stateEmpty
+    lazy val (nodesMap, stateWithNodes): (Map[MnId.Nim, (NodeData, Node)], Struct) = stateEmpty
       .withNewNodes[IO](Map(nim1 -> conNodeData, nim2 -> absNodeData), spawnNode)
       .unsafeRunSync()
 
@@ -49,6 +49,7 @@ class StateSpec extends UnitSpecWithData with NodeTestData with EdgeTestData:
 
     lazy val manSample1: Sample.Man = Sample.Man(sampleProps1, sampleInfo1, Set.empty)
     lazy val genSample1: Sample.Gen = Sample.Gen(sampleProps2, Set.empty)
+
 
   "State.withNewNodes(...)" should:
     "add a named node to nodeRefMap and nodeNameMap, and increment nextMnId" in newCase[CaseData]: (tn, data) =>
@@ -170,7 +171,7 @@ class StateSpec extends UnitSpecWithData with NodeTestData with EdgeTestData:
         )
 
     "raise an error when some sample IDs are not found in state" in newCase[CaseData]: (_, _) =>
-      State.init.getSamples[IO](Set(SampleId(1L)))
+      Struct.init.getSamples[IO](Set(SampleId(1L)))
         .assertThrowsError[AssertionError](_.getMessage must include("Some sample IDs not found in state"))
 
   "State.findByName(...)" should:
@@ -187,7 +188,7 @@ class StateSpec extends UnitSpecWithData with NodeTestData with EdgeTestData:
       stateWithNodes.findByName[IO](absNodeData.name.get).asserting(_ mustBe Some(absNode))
 
     "raise an error when a name maps to more than one node ID" in newCase[CaseData]: (_, data) =>
-      val duplicateNameState = State.init.copy(
+      val duplicateNameState = Struct.init.copy(
         nodeNameMap = Map(data.conNodeData.name.get -> Set(MnId.Con(1L), MnId.Con(2L))),
         nextMnId = 3L,
       )

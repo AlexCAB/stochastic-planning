@@ -26,14 +26,14 @@ class NodesSpec extends UnitSpecWithIOAndTestKit with WithTestManager:
     def checkManagerState(manager: TestManager, expNodes: Map[MnId, Option[HnName]], expNextId: Long): Assertion =
       val state = manager.state
 
-      state.nodeRefMap.keySet mustBe expNodes.keySet
-      expNodes.foreach((id, name) => state.nodeRefMap(id).data.name mustBe name)
+      state.struct.nodeRefMap.keySet mustBe expNodes.keySet
+      expNodes.foreach((id, name) => state.struct.nodeRefMap(id).data.name mustBe name)
 
-      state.nodeNameMap mustBe expNodes.toList
+      state.struct.nodeNameMap mustBe expNodes.toList
         .collect { case (id, Some(name)) => name -> id }
         .groupBy(_._1).map((name, ids) => name -> ids.map(_._2).toSet)
 
-      state.nextMnId mustBe expNextId
+      state.struct.nextMnId mustBe expNextId
 
   "Manager.addNode(...)" should:
     "add new node" in newCase[CaseData]: (tn, data) =>

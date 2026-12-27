@@ -12,6 +12,7 @@
 
 package planning.engine.common.errors
 
+import cats.syntax.all.*
 import cats.ApplicativeThrow
 
 package object errors
@@ -42,10 +43,10 @@ extension [L](left: IterableOnce[L])
     val dup = left.iterator.toSeq.groupBy(identity).filter((_, v) => v.size > 1).keySet
     predicateAssert(dup.isEmpty, msg + s", seq: ${left.iterator.mkString(",")}, duplicates: ${dup.mkString(",")}")
 
-  inline def assertOneElement[F[_]: ApplicativeThrow](msg: String): F[Unit] = predicateAssert(
+  inline def assertOneElement[F[_]: ApplicativeThrow](msg: String): F[L] = predicateAssert(
     left.iterator.size == 1,
     msg + s", expected exactly one element, seq: ${left.iterator.mkString(",")}",
-  )
+  ).map(_ => left.iterator.next())
 
   inline def assertUniform[F[_]: ApplicativeThrow](msg: String): F[Unit] = predicateAssert(
     left.iterator.isEmpty || (left.iterator.toSet.size == 1),

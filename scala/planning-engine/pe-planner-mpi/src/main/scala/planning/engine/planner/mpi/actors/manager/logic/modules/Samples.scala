@@ -49,8 +49,8 @@ private[manager] trait Samples extends Nodes with Edges:
 
   private def updateTotalCount[F[_]: S](state: St)(using d: Def, ctx: Ctx): F[Unit] =
     for
-      totalCount <- state.sampleDataMap.size.pure
-      _ <- state.nodeRefMap.values.foreachM(_.setSampleTotalCount(totalCount))
+      totalCount <- state.struct.sampleDataMap.size.pure
+      _ <- state.struct.nodeRefMap.values.foreachM(_.setSampleTotalCount(totalCount))
       _ <- logInfo(s"[updateTotalCount] Updated total sample count to $totalCount for all nodes.")
     yield ()
 
@@ -90,7 +90,8 @@ private[manager] trait Samples extends Nodes with Edges:
       _ <- validate
       (foundNodes, newNodes, stateWithNodes) <- upsertNodesByName(msg.nodes, state)
       allNodesMap = foundNodes ++ newNodes
-      (sampleMap, stateWithSamples) <- stateWithNodes.withNewManSamples(msg.samples, allNodesMap.values.toSet)
+      (sampleMap, stateWithSamples) <-
+        stateWithNodes.mapStructR(_.withNewManSamples(msg.samples, allNodesMap.values.toSet))
       addedKeys <- addAllEdges(sampleMap, allNodesMap, stateWithSamples)
       _ <- updateTotalCount(stateWithSamples)
       _ <- logMap("[AddManSamples] Added samples", sampleMap)
@@ -102,10 +103,10 @@ private[manager] trait Samples extends Nodes with Edges:
     for
       (nimIds, mnIds) <- msg.samples.flatMap(_.mnIds).splitNim.pure
       _ <- msg.newNodes.keySet.assertContainsAllOf(nimIds, "Some Nim used in edges not found in nodes map")
-      oldNodes <- state.getNodes(mnIds)
+      oldNodes <- state.struct.getNodes(mnIds)
       (newNodeMap, stateWithNodes) <- addNodes(msg.newNodes.view.mapValues(NodeData(_)).toMap, state)
       allNodes = oldNodes ++ newNodeMap.values
-      (sampleMap, stateWithSamples) <- stateWithNodes.withNewGenSamples(msg.samples, allNodes)
+      (sampleMap, stateWithSamples) <- stateWithNodes.mapStructR(_.withNewGenSamples(msg.samples, allNodes))
       addedKeys <- addAllEdges(sampleMap, newNodeMap, stateWithSamples)
       _ <- updateTotalCount(stateWithSamples)
       _ <- logMap("[AddGenSamples] Added samples", sampleMap)

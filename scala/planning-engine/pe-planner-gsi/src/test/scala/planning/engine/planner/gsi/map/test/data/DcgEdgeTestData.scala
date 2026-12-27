@@ -57,8 +57,8 @@ trait DcgEdgeTestData:
   lazy val samplesLink: DcgSamples[IO] = makeDcgSamples(SampleId(10), HnIndex(1), HnIndex(1))
   lazy val samplesThen: DcgSamples[IO] = makeDcgSamples(SampleId(20), HnIndex(2), HnIndex(3))
 
-  lazy val dcgEdgeLink = makeDcgEdgeLink(srcCon, trgAbs, samplesLink)
-  lazy val dcgEdgeThen = makeDcgEdgeThen(srcCon, trgAbs, samplesThen)
+  lazy val dcgEdgeLink: DcgEdge[IO] = makeDcgEdgeLink(srcCon, trgAbs, samplesLink)
+  lazy val dcgEdgeThen: DcgEdge[IO] = makeDcgEdgeThen(srcCon, trgAbs, samplesThen)
 
   extension (edgeMap: Map[MeKey, DcgEdge[IO]])
     def getAllSampleIds: Set[SampleId] = edgeMap.values.flatMap(_.samples.sampleIds).toSet

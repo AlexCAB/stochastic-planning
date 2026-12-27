@@ -112,9 +112,9 @@ object TestManager extends TestActorBase:
 
     // Allow access to the state from outside `mpi.actors.manager` package.
     def stateTyped(using ActorTestKit, IORuntime): ManagerState = (
-      state.nextMnId,
-      state.nextSampleId,
-      state.nodeRefMap,
-      state.nodeNameMap,
-      state.sampleDataMap.view.mapValues(d => (d.props, d.info)).toMap,
+      state.struct.nextMnId,
+      state.struct.nextSampleId,
+      state.struct.nodeRefMap,
+      state.struct.nodeNameMap,
+      state.struct.sampleDataMap.view.mapValues(d => (d.props, d.info)).toMap,
     )

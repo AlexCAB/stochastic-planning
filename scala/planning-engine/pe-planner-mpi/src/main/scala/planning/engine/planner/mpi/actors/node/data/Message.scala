@@ -20,6 +20,7 @@ import planning.engine.planner.mpi.actors.node.data.parts.ActivePath
 import planning.engine.planner.mpi.model.data.edge.MeRef
 import planning.engine.planner.mpi.model.data.node.StepKey
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.DumpId
 import planning.engine.planner.mpi.repr.Representable
 
 private[node] sealed trait Message extends Representable
@@ -36,6 +37,8 @@ private[node] object Message:
   final case class UpsertEdgeSrc(ref: MeRef, props: Map[SampleId, Sample.Props]) extends AddEdge
 
   final case class UpsertEdgeTrg(ref: MeRef, props: Map[SampleId, Sample.Props]) extends AddEdge
+
+  final case class Dump(dumpId: DumpId) extends Message
 
   final case class SetSampleTotalCount(count: Long) extends Message
 

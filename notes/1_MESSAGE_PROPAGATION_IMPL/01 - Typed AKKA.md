@@ -481,15 +481,33 @@ y#######
 
 ❯ Write boilerplate (message, implantation in `ApiImpl`, handler in `Actor.setup`, logic method without implementation in `Structure`) code for `planning.engine.planner.mpi.actors.node.Node.dump(...)` method. 
 
+❯ Analyze if this is ok to call `Node.dump()` method from the `actors.manager.logic.Actor.receive()` method. Will there any issue beside blocking of `receive()` method`? 
 
+❯ Update unit test for `assertOneElement`
 
+❯ In `Manager.nodeDumped` replace `node: Node` argument with just `mnId: MnId`    
+
+❯ Analyze `Struct.verifyConsistency` method, propose better implementation.
+
+❯ Write unit tests for `Struct.verifyConsistency` and `Struct.getAllEdges`.
+
+❯ In `Manager.nodeDumped` replace `dumpId: Long` argument type with `DumpId`    
+
+❯ Refactor `actors.manager.data.State` similar to `actors.node.data.State`: 
+1. Split current implementation on `Struct` and `Dump` classes
+2. Move related to dump code to `Dump` class.
+3. Update `State` class so it will have only fields `struct: Struct` and `dump: Dump`.
+4. Update unit tests. 
+
+❯ Refactor `manager.logic.modules.Dumps` regard changed definition of `MapDump` class. Also update unit tests.
 ##### TODO: 
-1. Fix bug: `In the code, `updateTotalCount` sends the number of stored samples, not the sum of their counts.`
-2. Q: Explicitly set `false/unknown` for concrete values of observed variable?
-3. Q: Evaluate only paths with higher PU?
-4. Implement context move algorithm. 
-5. Add `derives CanEqual` where needed
-6. Replace `extends AnyVal` with `opaque type ` where have sense
+1. Fix bug: In the code, `updateTotalCount` sends the number of stored samples, not the sum of their counts.`
+2. Fix bug: In current implementation of `planning.engine.planner.mpi.actors.node.data.state.Struct` neighbor nodes can't have LINK and THEN edges at the same time, which should be possible.
+3. Q: Explicitly set `false/unknown` for concrete values of observed variable?
+4. Q: Evaluate only paths with higher PU?
+5. Implement context move algorithm. 
+6. Add `derives CanEqual` where needed
+7. Replace `extends AnyVal` with `opaque type ` where have sense
 
 
 

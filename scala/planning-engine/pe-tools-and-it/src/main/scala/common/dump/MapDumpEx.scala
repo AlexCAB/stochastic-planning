@@ -43,7 +43,7 @@ object MapDumpEx extends JsonSerialization:
     // The effect is built with `flatMap`, so for lazy `F` (like `IO`) nothing is written until it is run.
     def storeAt[F[_]: MT](folder: Path, name: String): F[Unit] =
       def fileName(name: String): String = if name.endsWith(jsonExt) then name else name + jsonExt
-      
+
       for
         _ <- name.trim.nonEmpty.assertTrue("Dump file name cannot be empty")
         isFolder <- MT.void.flatMap(_ => MT(Files.isDirectory(folder)))
@@ -64,4 +64,3 @@ object MapDumpEx extends JsonSerialization:
       text <- MT(Files.readString(path, StandardCharsets.UTF_8))
       dump <- parse(text)
     yield dump
-

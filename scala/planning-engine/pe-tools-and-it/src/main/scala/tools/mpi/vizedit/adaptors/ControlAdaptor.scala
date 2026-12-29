@@ -15,6 +15,7 @@ package tools.mpi.vizedit.adaptors
 import cats.effect.{Async, Resource}
 import cats.syntax.all.*
 import cats.effect.std.Dispatcher
+import common.dump.MapDumpEx.*
 import common.yed.Yed
 import org.typelevel.log4cats.LoggerFactory
 import planning.engine.api.model.map.{MapAddSamplesRequest, MapInitRequest}
@@ -83,6 +84,15 @@ class ControlAdaptor[F[_]: {Async, Dispatcher, LoggerFactory}](args: Arguments, 
       _ <- initMap(defReq)
       samplesReq <- yed.buildSamples
       _ <- loadSamples(samplesReq)
+    yield ()
+
+  // Dumps the current state of the map network to the `<folder>/<name>.json` file.
+  def dumpMap(folder: Path, name: String): F[Unit] =
+    for
+      _ <- logger.info(s"Dumping map to folder: $folder, file name: $name")
+      dump <- map.dump
+      _ <- dump.storeAt(folder, name)
+      _ <- logger.info(s"Map dump ${dump.id.value} stored")
     yield ()
 
   // An empty observation is a fatal error for the planner actor, so it is rejected here.

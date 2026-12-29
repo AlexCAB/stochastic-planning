@@ -70,10 +70,11 @@ class MapDumpExSpec extends UnitSpecWithData:
       samples = MapDump.Samples(Map.empty),
     )
 
-    val linkJson: Json = json"""{"type": "LINK", "src": {"kind": "con", "id": 1}, "trg": {"kind": "abs", "id": 2}}"""
-    val thenJson: Json = json"""{"type": "THEN", "src": {"kind": "abs", "id": 2}, "trg": {"kind": "con", "id": 1}}"""
+    val linkJson: Json = json"""{"type": "LINK", "srcId": 1, "trgId": 2}"""
+    val thenJson: Json = json"""{"type": "THEN", "srcId": 2, "trgId": 1}"""
 
-    val dumpJson: Json = json"""
+    val dumpJson: Json =
+      json"""
       {
         "id": 7,
         "metadata": {"name": "test-map", "description": "Test map"},
@@ -89,7 +90,6 @@ class MapDumpExSpec extends UnitSpecWithData:
         "samples": [
           {
             "id": 10,
-            "kind": "man",
             "probabilityCount": 3,
             "utility": 0.5,
             "name": "man-sample",
@@ -98,7 +98,6 @@ class MapDumpExSpec extends UnitSpecWithData:
           },
           {
             "id": 11,
-            "kind": "gen",
             "probabilityCount": 1,
             "utility": -1.0,
             "name": null,
@@ -110,7 +109,8 @@ class MapDumpExSpec extends UnitSpecWithData:
 
     val tempDir: Path = Files.createTempDirectory("map-dump-ex-spec")
 
-    def readFile(name: String): IO[String] = IO.blocking(Files.readString(tempDir.resolve(name), StandardCharsets.UTF_8))
+    def readFile(name: String): IO[String] =
+      IO.blocking(Files.readString(tempDir.resolve(name), StandardCharsets.UTF_8))
 
     def writeFile(name: String, text: String): IO[Path] =
       IO.blocking(Files.writeString(tempDir.resolve(name), text, StandardCharsets.UTF_8))
@@ -204,8 +204,25 @@ class MapDumpExSpec extends UnitSpecWithData:
 
     "raise an error when the JSON has duplicate node IDs" in newCase[CaseData]: (tn, data) =>
       import data.*
-      val absNodes = json"""[{"id": 2, "name": "a", "description": null}, {"id": 2, "name": "b", "description": null}]"""
+      val absNodes =
+        json"""[{"id": 2, "name": "a", "description": null}, {"id": 2, "name": "b", "description": null}]"""
       val duplicateJson = dumpJson.hcursor.downField("nodes").downField("abs").set(absNodes).top.get
 
       writeFile("duplicate.json", duplicateJson.spaces2).flatMap(MapDumpEx.loadFrom[IO]).logValue(tn)
         .assertThrowsError[AssertionError](_.getMessage must include("Duplicate keys in 'abs'"))
+
+    "raise an error when an edge refers to a node which is not in the dump" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      val edges = json"""[{"type": "LINK", "srcId": 1, "trgId": 999}]"""
+      val unknownNodeJson = dumpJson.hcursor.downField("graph").downField("edges").set(edges).top.get
+
+      writeFile("unknown-node.json", unknownNodeJson.spaces2).flatMap(MapDumpEx.loadFrom[IO]).logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Edge 'trgId' = 999 not found in dumped nodes"))
+
+    "raise an error when concrete and abstract nodes share an ID" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      val absNodes = json"""[{"id": 1, "name": null, "description": null}]"""
+      val sharedIdJson = dumpJson.hcursor.downField("nodes").downField("abs").set(absNodes).top.get
+
+      writeFile("shared-id.json", sharedIdJson.spaces2).flatMap(MapDumpEx.loadFrom[IO]).logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Concrete and abstract nodes share an ID"))

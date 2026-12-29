@@ -517,6 +517,24 @@ y#######
 1. Read file at `path`, fail if not exist.
 2. Try to parse as `MapDump`, fail if unsuccess
 
+❯ Implement `dump` features in `VizEditTool`:
+1. In `tools.mpi.vizedit.gui.controls.MainControl` add "Dump" button under `Load Map` button. 
+2. When "Dump" clicked if map not loaded it should show message "Map network is not loaded". If map loaded it should show save file system dialog which return folder path and file name, then call `ControlAdaptor.dumpMap()`. Then if `dumpMap` failed show message "Failed to dump map network $error". 
+3. `ControlAdaptor.dumpMap(folder: Path, name: String)` should call `map.dump()` then store serialized dump with `MapDumpEx.storeAt` 
+
+❯ In `common.dump.JsonSerialization.sampleJson` remove "kind" field and related code. Also in `edgesJson` change result to silpler format like:
+```
+{  
+  "type" : "LINK",  
+  "srcId" : 6,  
+  "trgId" : 4  
+}
+```
+
+
+
+
+
 
 
 ##### TODO: 

@@ -15,6 +15,7 @@ package tools.mpi.vizedit.gui.controls
 import cats.effect.Async
 import cats.effect.std.{AtomicCell, Dispatcher}
 import cats.syntax.all.*
+import common.dump.MapDumpEx
 import org.typelevel.log4cats.LoggerFactory
 import tools.mpi.vizedit.gui.AsyncFx.*
 import scalafx.Includes.*
@@ -53,6 +54,7 @@ class MainControl[F[_]: {Async, Dispatcher, LoggerFactory}](
       children = Seq(
         button("Reset Map")(resetMap),
         button("Load Map")(loadMap),
+        button("Dump")(dumpMap),
         button("Show Samples")(samples.window.show),
         button("Show Planning")(planning.window.show),
       )
@@ -79,10 +81,10 @@ class MainControl[F[_]: {Async, Dispatcher, LoggerFactory}](
     Option(chooser.showOpenDialog(scene.value.getWindow)).map(_.toPath)
 
   // Modal to the Main window, blocks until the user closes it.
-  private def showMessage(message: String): F[Unit] = fx:
+  private def showMessage(caption: String, message: String): F[Unit] = fx:
     new Alert(AlertType.Information):
       initOwner(scene.value.getWindow)
-      title = "Load Map"
+      title = caption
       headerText = None
       contentText = message
     .showAndWait()
@@ -97,8 +99,34 @@ class MainControl[F[_]: {Async, Dispatcher, LoggerFactory}](
       case None       => logger.info("Load map cancelled by user").as(st)
 
   private def loadMap: F[Unit] = control.isMapLoaded.ifM(
-    showMessage("Map network already loaded, reset the current to load new one"),
+    showMessage("Load Map", "Map network already loaded, reset the current to load new one"),
     chooseAndLoad,
+  )
+
+  // Standard save file dialog, modal to the Main window; `None` if the user cancels it.
+  private def chooseDumpFile(workDir: Path): F[Option[Path]] = fx:
+    val chooser = new FileChooser:
+      title = "Dump Map"
+      if Files.isDirectory(workDir) then initialDirectory = workDir.toFile // Dialog fails on a non-existing one
+      initialFileName = "map-dump" + MapDumpEx.jsonExt
+      extensionFilters += FileChooser.ExtensionFilter("Map dump (*.json)", "*" + MapDumpEx.jsonExt)
+
+    Option(chooser.showSaveDialog(scene.value.getWindow)).map(_.toPath)
+
+  private def chooseAndDump: F[Unit] =
+    def showError(err: Throwable): F[Unit] =
+      for
+        _ <- logger.error(err)("Failed to dump map network")
+        _ <- showMessage("Dump Map", s"Failed to dump map network $err")
+      yield ()
+
+    getWorkDir.flatMap(chooseDumpFile).flatMap:
+      case Some(path) => control.dumpMap(path.getParent, path.getFileName.toString).handleErrorWith(showError)
+      case None       => logger.info("Dump map cancelled by user")
+
+  private def dumpMap: F[Unit] = control.isMapLoaded.ifM(
+    chooseAndDump,
+    showMessage("Dump Map", "Map network is not loaded"),
   )
 
   private def button(label: String)(action: => F[Unit]): Button = new Button(label):

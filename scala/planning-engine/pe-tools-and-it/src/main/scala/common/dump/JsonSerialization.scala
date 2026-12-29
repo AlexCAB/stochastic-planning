@@ -10,8 +10,6 @@
 | website: github.com/alexcab |||||
 | created: 2026-12-29 |||||||||||*/
 
-
-
 package common.dump
 
 import cats.syntax.all.*
@@ -30,17 +28,12 @@ import planning.engine.planner.mpi.model.dump.{DumpId, MapDump}
 import planning.engine.planner.mpi.model.io.{IoVars, Type, Variable}
 
 trait JsonSerialization:
-  protected def mnIdJson(id: MnId): Json =
-    val kind = id match
-      case _: MnId.Con => "con"
-      case _: MnId.Abs => "abs"
-      case _: MnId.Nim => "nim"
-
-    Json.obj("kind" -> kind.asJson, "id" -> id.value.asJson)
-
+  // Edges hold only IDs of nodes, the kind of a node is defined by the list (`con` or `abs`) it is dumped in.
   protected def edgesJson(edges: Set[MeKey]): Json = edges
     .toList.sortBy(k => (k.asEdgeType.toString, k.src.value, k.trg.value))
-    .map(k => Json.obj("type" -> k.asEdgeType.toString.asJson, "src" -> mnIdJson(k.src), "trg" -> mnIdJson(k.trg)))
+    .map(k =>
+      Json.obj("type" -> k.asEdgeType.toString.asJson, "srcId" -> k.src.value.asJson, "trgId" -> k.trg.value.asJson),
+    )
     .asJson
 
   protected def metadataJson(metadata: Metadata): Json = Json.obj(
@@ -83,20 +76,15 @@ trait JsonSerialization:
     "abs" -> nodes.abs.toList.sortBy(_._1.value).map(absNodeJson).asJson,
   )
 
-  protected def sampleJson(id: SampleId, data: Sample.Data): Json =
-    val (kind, info) = data match
-      case man: Sample.Man => ("man", Some(man.info))
-      case _: Sample.Gen   => ("gen", None)
-
-    Json.obj(
-      "id" -> id.value.asJson,
-      "kind" -> kind.asJson,
-      "probabilityCount" -> data.props.probabilityCount.asJson,
-      "utility" -> data.props.utility.asJson,
-      "name" -> info.map(_.name.value).asJson,
-      "description" -> info.flatMap(_.description).map(_.value).asJson,
-      "edges" -> edgesJson(data.edges),
-    )
+  // Manually defined sample is the one with a name, generated samples have no name and description.
+  protected def sampleJson(id: SampleId, data: Sample.Data): Json = Json.obj(
+    "id" -> id.value.asJson,
+    "probabilityCount" -> data.props.probabilityCount.asJson,
+    "utility" -> data.props.utility.asJson,
+    "name" -> data.getInfo.map(_.name.value).asJson,
+    "description" -> data.getInfo.flatMap(_.description).map(_.value).asJson,
+    "edges" -> edgesJson(data.edges),
+  )
 
   protected def samplesJson(samples: MapDump.Samples): Json = samples
     .data.toList.sortBy(_._1.value)
@@ -112,20 +100,22 @@ trait JsonSerialization:
       val map = items.toMap
       if map.size == items.size then map.asRight else decodeFailure(s"Duplicate keys in '$field'", c)
 
-  protected given mnIdDecoder: Decoder[MnId] = Decoder.instance: c =>
-    (c.get[String]("kind"), c.get[Long]("id")).tupled.flatMap:
-      case ("con", id) => MnId.Con(id).asRight
-      case ("abs", id) => MnId.Abs(id).asRight
-      case ("nim", id) => MnId.Nim(id).asRight
-      case (kind, _)   => decodeFailure(s"Unknown node ID kind: $kind", c)
+  // Node IDs of the edges are resolved to `MnId` with the dumped nodes, given as `mnIds`.
+  protected def edgesDecoder(mnIds: Map[Long, MnId]): Decoder[Set[MeKey]] =
+    val edgeDecoder: Decoder[MeKey] = Decoder.instance: c =>
+      def getMnId(field: String): Decoder.Result[MnId] = c.get[Long](field).flatMap: id =>
+        mnIds.get(id) match
+          case Some(mnId) => mnId.asRight
+          case None       => decodeFailure(s"Edge '$field' = $id not found in dumped nodes", c)
 
-  protected given edgeDecoder: Decoder[MeKey] = Decoder.instance: c =>
-    for
-      label <- c.get[String]("type")
-      edgeType <- EdgeType.fromLabel(label).leftMap(DecodingFailure(_, c.history))
-      src <- c.get[MnId]("src")
-      trg <- c.get[MnId]("trg")
-    yield MeKey(edgeType, src, trg)
+      for
+        label <- c.get[String]("type")
+        edgeType <- EdgeType.fromLabel(label).leftMap(DecodingFailure(_, c.history))
+        src <- getMnId("srcId")
+        trg <- getMnId("trgId")
+      yield MeKey(edgeType, src, trg)
+
+    Decoder.decodeSet(using edgeDecoder)
 
   protected given metadataDecoder: Decoder[Metadata] = Decoder.instance: c =>
     for
@@ -177,29 +167,33 @@ trait JsonSerialization:
       abs <- getMap(c, "abs")(absNodeDecoder)
     yield MapDump.Nodes(con, abs)
 
-  protected val sampleDecoder: Decoder[(SampleId, Sample.Data)] = Decoder.instance: c =>
+  // Sample with a name is read as manually defined one, sample without a name as generated one.
+  protected def sampleDecoder(mnIds: Map[Long, MnId]): Decoder[(SampleId, Sample.Data)] = Decoder.instance: c =>
     def makeData(
-                  kind: String,
-                  props: Sample.Props,
-                  name: Option[String],
-                  description: Option[String],
-                  edges: Set[MeKey],
-                ): Decoder.Result[Sample.Data] = (kind, name) match
-      case ("man", Some(n)) => Sample.Man(props, Sample.Info(Name(n), description.map(Description(_))), edges).asRight
-      case ("man", None)    => decodeFailure("Manually defined sample must have a name", c)
-      case ("gen", _)       => Sample.Gen(props, edges).asRight
-      case _                => decodeFailure(s"Unknown sample kind: $kind", c)
+        props: Sample.Props,
+        name: Option[String],
+        description: Option[String],
+        edges: Set[MeKey],
+    ): Decoder.Result[Sample.Data] = (name, description) match
+      case (Some(n), _)    => Sample.Man(props, Sample.Info(Name(n), description.map(Description(_))), edges).asRight
+      case (None, None)    => Sample.Gen(props, edges).asRight
+      case (None, Some(_)) => decodeFailure("Sample with a description must have a name", c)
 
     for
       id <- c.get[Long]("id")
-      kind <- c.get[String]("kind")
       probabilityCount <- c.get[Long]("probabilityCount")
       utility <- c.get[Double]("utility")
       name <- c.get[Option[String]]("name")
       description <- c.get[Option[String]]("description")
-      edges <- c.get[Set[MeKey]]("edges")
-      data <- makeData(kind, Sample.Props(probabilityCount, utility), name, description, edges)
+      edges <- c.get("edges")(using edgesDecoder(mnIds))
+      data <- makeData(Sample.Props(probabilityCount, utility), name, description, edges)
     yield SampleId(id) -> data
+
+  // Node IDs must be unique across concrete and abstract nodes, since edges refer to nodes by ID only.
+  protected def getMnIds(nodes: MapDump.Nodes, c: HCursor): Decoder.Result[Map[Long, MnId]] =
+    val ids: List[MnId] = nodes.con.keys.toList ++ nodes.abs.keys.toList
+    val mnIds = ids.map(id => id.value -> id).toMap
+    if mnIds.size == ids.size then mnIds.asRight else decodeFailure("Concrete and abstract nodes share an ID", c)
 
   protected given mapDumpDecoder: Decoder[MapDump] = Decoder.instance: c =>
     for
@@ -207,6 +201,7 @@ trait JsonSerialization:
       metadata <- c.get[Metadata]("metadata")
       ioVars <- c.get[IoVars]("ioVars")
       nodes <- c.get[MapDump.Nodes]("nodes")
-      edges <- c.downField("graph").get[Set[MeKey]]("edges")
-      samples <- getMap(c, "samples")(sampleDecoder)
+      mnIds <- getMnIds(nodes, c)
+      edges <- c.downField("graph").get("edges")(using edgesDecoder(mnIds))
+      samples <- getMap(c, "samples")(sampleDecoder(mnIds))
     yield MapDump(DumpId(id), metadata, ioVars, nodes, MapDump.Graph(edges), MapDump.Samples(samples))

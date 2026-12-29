@@ -19,4 +19,5 @@ object DumpId:
   def init: DumpId = 0L
 
   extension (id: DumpId)
+    def value: Long = id
     def next: DumpId = id + 1

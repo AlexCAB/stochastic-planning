@@ -508,6 +508,17 @@ y#######
 
 ❯ Remove `nextDumpId` from `MapState` and related logic. Return `DumpId` in `Manager.dump()` response then use to build `MapDump`.
 
+❯ Implement in `common.dump.MapDumpEx`:
+1. `toJson` serialize `MapDump` to a json.
+2. `storeAt` check if folder exist and if so pretty print `MapDump` json to a text and stores as `*.json` file.
+3. Add unit tests for both methods. 
+
+❯ Implement in `common.dump.MapDumpEx.loadFrom`:
+1. Read file at `path`, fail if not exist.
+2. Try to parse as `MapDump`, fail if unsuccess
+
+
+
 ##### TODO: 
 1. Fix bug: In the code, `updateTotalCount` sends the number of stored samples, not the sum of their counts.`
 2. Fix bug: In current implementation of `planning.engine.planner.mpi.actors.node.data.state.Struct` neighbor nodes can't have LINK and THEN edges at the same time, which should be possible.

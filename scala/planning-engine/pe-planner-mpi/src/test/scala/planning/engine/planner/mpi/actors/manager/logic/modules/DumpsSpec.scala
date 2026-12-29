@@ -30,8 +30,9 @@ class DumpsSpec extends UnitSpecWithIOAndTestKit with WithTestManager with EdgeT
     "return an empty dump when there are no nodes" in newCase[CaseData]: (tn, data) =>
       import data.*
       async[IO]:
-        val (nodes, graph, samples) = manager.api.dump[IO].logValue(tn).await
+        val (dumpId, nodes, graph, samples) = manager.api.dump[IO].logValue(tn).await
 
+        dumpId mustBe DumpId.init
         nodes mustBe Nodes(Map.empty, Map.empty)
         graph mustBe Graph(Set.empty)
         samples mustBe Samples(Map.empty)
@@ -40,7 +41,7 @@ class DumpsSpec extends UnitSpecWithIOAndTestKit with WithTestManager with EdgeT
     "return nodes without edges and samples" in newCase[CaseData]: (tn, data) =>
       import data.*
       async[IO]:
-        val (nodes, graph, samples) = managerTwoNode.api.dump[IO].logValue(tn).await
+        val (_, nodes, graph, samples) = managerTwoNode.api.dump[IO].logValue(tn).await
 
         nodes mustBe Nodes(Map(conMnId -> conNodeData), Map(absMnId -> absNodeData))
         graph mustBe Graph(Set.empty)
@@ -54,7 +55,7 @@ class DumpsSpec extends UnitSpecWithIOAndTestKit with WithTestManager with EdgeT
           .await
 
         val genSamples = manager.api.addGenSamples[IO](Set(genSample(linkKey, thenKey)), Map.empty).await
-        val (nodes, graph, samples) = manager.api.dump[IO].logValue(tn).await
+        val (_, nodes, graph, samples) = manager.api.dump[IO].logValue(tn).await
 
         val manId = manSamples.keySet.head
         val genId = genSamples.keySet.head
@@ -66,11 +67,13 @@ class DumpsSpec extends UnitSpecWithIOAndTestKit with WithTestManager with EdgeT
     "remove the completed dump from the state and use a new ID for the next one" in newCase[CaseData]: (tn, data) =>
       import data.*
       async[IO]:
-        val first = managerTwoNode.api.dump[IO].logValue(tn).await
-        val second = managerTwoNode.api.dump[IO].logValue(tn).await
+        val (firstId, firstNodes, firstGraph, firstSamples) = managerTwoNode.api.dump[IO].logValue(tn).await
+        val (secondId, secondNodes, secondGraph, secondSamples) = managerTwoNode.api.dump[IO].logValue(tn).await
         val state = managerTwoNode.state
 
-        second mustBe first
+        firstId mustBe DumpId.init
+        secondId mustBe DumpId.init.next
+        (secondNodes, secondGraph, secondSamples) mustBe (firstNodes, firstGraph, firstSamples)
         state.dump.dumpDataMap mustBe Map.empty
         state.dump.nextDumpId mustBe DumpId.init.next.next
 

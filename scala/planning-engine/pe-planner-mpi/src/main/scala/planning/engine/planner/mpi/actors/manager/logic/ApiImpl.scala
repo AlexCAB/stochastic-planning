@@ -61,8 +61,8 @@ private[manager] final case class ApiImpl(actor: Actor.Ref) extends ApiBase[Acto
     else
       Map.empty.pure
 
-  override def dump[F[_]: Async](using Scheduler): F[(Nodes, Graph, Samples)] =
-    actor.askF[F, Dumped](ref => Dump(ref)).map(d => (d.nodes, d.graph, d.samples))
+  override def dump[F[_]: Async](using Scheduler): F[(DumpId, Nodes, Graph, Samples)] =
+    actor.askF[F, Dumped](ref => Dump(ref)).map(d => (d.dumpId, d.nodes, d.graph, d.samples))
 
   override def nodeDumped[F[_]: MT](dumpId: DumpId, mnId: MnId, edges: Set[Edge]): F[Unit] =
     actor.tellF(NodeDumped(dumpId, mnId, edges))

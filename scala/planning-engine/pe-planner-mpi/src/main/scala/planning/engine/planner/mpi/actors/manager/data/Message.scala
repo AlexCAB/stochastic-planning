@@ -64,7 +64,7 @@ private[manager] object Message:
   final case class GenSamplesAdded(samples: Map[SampleId, Sample.Gen]) extends Result
 
   final case class Dump(sender: ActorRef[Dumped]) extends Command[Dumped]
-  final case class Dumped(nodes: Nodes, graph: Graph, samples: Samples) extends Result
+  final case class Dumped(dumpId: DumpId, nodes: Nodes, graph: Graph, samples: Samples) extends Result
 
   // Sent from NodeActor to ManagerActor as the answer to the dump request with the given ID.
   final case class NodeDumped(dumpId: DumpId, mnId: MnId, edges: Set[Edge]) extends Message

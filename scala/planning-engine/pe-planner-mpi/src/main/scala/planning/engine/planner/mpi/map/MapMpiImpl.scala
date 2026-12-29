@@ -65,7 +65,11 @@ private[mpi] class MapMpiImpl[F[_]: {Async, LoggerFactory}](
 
   override def load(dump: MapDump): F[Unit] = ???
 
-  override def dump: F[MapDump] = ???
+  override def dump: F[MapDump] = runAt: map =>
+    for
+      (dumpId, nodes, graph, samples) <- map.manager.dump
+      _ <- logger.info(s"Dump $dumpId completed: ${nodes.con.size + nodes.abs.size} nodes, ${graph.edges.size} edges")
+    yield MapDump(dumpId, map.metadata, map.ioVars, nodes, graph, samples)
 
   override def reset(): F[Unit] =
     def cleanup(map: MapState): F[Option[MapState]] =

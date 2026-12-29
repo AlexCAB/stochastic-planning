@@ -500,6 +500,14 @@ y#######
 4. Update unit tests. 
 
 ❯ Refactor `manager.logic.modules.Dumps` regard changed definition of `MapDump` class. Also update unit tests.
+ 
+❯ Implement `MapMpiImpl.def dump: F[MapDump]` and add unit tests. It should: 
+1. Check if map initialized, faile if not.
+2. Call `Manager.dump`
+3. Build and return `MapDump`
+
+❯ Remove `nextDumpId` from `MapState` and related logic. Return `DumpId` in `Manager.dump()` response then use to build `MapDump`.
+
 ##### TODO: 
 1. Fix bug: In the code, `updateTotalCount` sends the number of stored samples, not the sum of their counts.`
 2. Fix bug: In current implementation of `planning.engine.planner.mpi.actors.node.data.state.Struct` neighbor nodes can't have LINK and THEN edges at the same time, which should be possible.

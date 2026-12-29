@@ -126,6 +126,9 @@ Cost of approximation is:
 * Less precise probabilities (as it shown on in example).
 * Lost of causal sequence. I.e. sample `S_1` clearly define that after `e1` fallow `e5`. The set of `S^s_*` lost this knowledge, no way to find if after `e1` fallow `e5` or `e6`. 
 This approximation approach is flexible, since only part samples can be approximated, i.e. in range from no samples spited to all samples spited (when all samples spited there will be just one sample per knowledge base edge). 
+Minimal samples are:
+* Single edge, like `e1 -> e2` which represent probability `P(e2|e1)`. In collides they represent OR pattern like: `e1 --> e2 <-- e3` consist of 2 samples: `e1 -> e2` and `e3 -> e2`
+* Multi edge, like like `e1 -> e2 <- e3` or `(e1, e2, e3) -> e4`. In collides they represent AND pattern.
 ###### 006 Concrete nodes are dependent assumption:
 Consider abstraction DAG:
 ```text
@@ -189,7 +192,10 @@ Note: `q_1` and `q_2` have no underlying choice nodes at level `k=-1` which is n
 ###### 008 Recognition algorithm common description:
 **Thoughts**: 
 * Assume that input variables can have special "unobserved" state, which means probability of all concrete nodes connected to such variables are not impacted. When an variable observed, then probability of concrete nodes which represent observed value of variable are set to 1 (means include samples that have this node), for the nodes connected to rest of variables values (beside observed) probability set to 0 (means exclude samples that have this node).   
-* 
+**Algorithm (synchronous version)**: 
+1. At each tick agent receives input set of observed values of input variables. Some input variables can be not observed, so they values are not input set, such variable do not inpact probability destribution. 
+2. ???
+
 
 
 

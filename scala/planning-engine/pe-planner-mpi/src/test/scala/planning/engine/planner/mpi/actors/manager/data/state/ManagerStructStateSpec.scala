@@ -50,7 +50,6 @@ class ManagerStructStateSpec extends UnitSpecWithData with NodeTestData with Edg
     lazy val manSample1: Sample.Man = Sample.Man(sampleProps1, sampleInfo1, Set.empty)
     lazy val genSample1: Sample.Gen = Sample.Gen(sampleProps2, Set.empty)
 
-
   "State.withNewNodes(...)" should:
     "add a named node to nodeRefMap and nodeNameMap, and increment nextMnId" in newCase[CaseData]: (tn, data) =>
       import data.*

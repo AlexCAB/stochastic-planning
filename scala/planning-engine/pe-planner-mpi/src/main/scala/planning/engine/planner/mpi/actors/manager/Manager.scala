@@ -94,8 +94,9 @@ private[mpi] trait Manager:
   // - Snapshot nodes and samples listed in the manager state at the moment of the command.
   // - Send `Node.dump(...)` to each node of the snapshot and collect edges returned with `nodeDumped(...)`,
   //   the manager is not blocked meanwhile and keeps handling other messages.
-  // - When all nodes answered, build Nodes, Graph, Samples objects from the collected data and reply.
-  def dump[F[_]: Async](using Scheduler): F[(Nodes, Graph, Samples)]
+  // - When all nodes answered, build Nodes, Graph, Samples objects from the collected data and reply
+  //   with them and the ID of the dump.
+  def dump[F[_]: Async](using Scheduler): F[(DumpId, Nodes, Graph, Samples)]
 
   // Edges of the node, sent by a NodeActor as the answer to `Node.dump(dumpId)`.
   def nodeDumped[F[_]: MT](dumpId: DumpId, mnId: MnId, edges: Set[Edge]): F[Unit]

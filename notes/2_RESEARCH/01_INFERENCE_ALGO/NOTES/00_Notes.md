@@ -72,7 +72,7 @@
 
 ❯ Consider notes in `WORK\4_COMPONENTS` and in `WORK\3_IDEA_ANALYSIS` and code description in `WORK\1_SUMMARIES\CODE\02 pe-planner-mpi Scala Pekko codebase - project context.md`. Develop and then describe recognition algorithm based on actors model (to be implemented later with Pekko library). 
 
-  
+❯ Read `01_INFERENCE_ALGO\LIBRARY\ARTICLES\01 Directed Probabilistic Graphical Model.pdf` and `WORK\4_COMPONENTS\1_RECOGNITION_AND_CONTEXT\01 RC1 - Initial algorithm.md`. Assume knowledge base consist of approximate samples (as described in note 005 of [[01 RC1 - Initial algorithm]]). Propose algorithm to infer probabilities of unobserved nodes base on observed. Save report as separate md file in `WORK\2_QUESTIONS`. 
 
 
 

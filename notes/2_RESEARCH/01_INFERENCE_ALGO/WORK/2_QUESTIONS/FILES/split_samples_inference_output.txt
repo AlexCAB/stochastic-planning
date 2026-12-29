@@ -1,0 +1,314 @@
+====================================================================================================
+EX1  The H graph of RC1 005, counts as written (e3 -> e4 has 100, so ten experiences are not listed)
+  nodes:     e1 15, e2 75, e3 100, e4 100, e5 30, e6 60;  N = 100
+  fragment:  e1->e3   count 15
+  fragment:  e2->e3   count 75
+  fragment:  e3->e4   count 100
+  fragment:  e4->e5   count 30
+  fragment:  e4->e6   count 60
+  open ends: e3.Tin 10, e4.Tout 10
+    sample                            stored    join rule             product of counts, scaled
+    e1 -> e3 -> e4 -> e5              5         4.5000 (9/2)          5.5549
+    e1 -> e3 -> e4 -> e6              10        9.0000 (9)            11.1097
+    e2 -> e3 -> e4 -> e5              25        22.5000 (45/2)        27.7743
+    e2 -> e3 -> e4 -> e6              50        45.0000 (45)          55.5487
+    e3 -> e4 (assumed for the ten)    10        1.0000 (1)            0.0123
+    e1 -> e3 -> e4 (ends)             0         1.5000 (3/2)
+    e2 -> e3 -> e4 (ends)             0         7.5000 (15/2)
+    (starts) e3 -> e4 -> e5           0         3.0000 (3)
+    (starts) e3 -> e4 -> e6           0         6.0000 (6)
+  observed ['e1']   weight of the evidence 0.1500 (3/20)
+    node        whole samples           all joins built         collect/distribute      product of counts       
+    e2          0.0000 (0)              0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e4          1.0000 (1)              1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e5          0.3333 (1/3)            0.3000 (3/10)           0.3000 (3/10)           0.3333 (1/3)            
+    e6          0.6667 (2/3)            0.6000 (3/5)            0.6000 (3/5)            0.6667 (2/3)            
+    connect/spread: the same values
+  observed ['e5']   weight of the evidence 0.3000 (3/10)
+    node        whole samples           all joins built         collect/distribute      
+    e1          0.1667 (1/6)            0.1500 (3/20)           0.1500 (3/20)           
+    e2          0.8333 (5/6)            0.7500 (3/4)            0.7500 (3/4)            
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e4          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e6          0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    connect/spread: the same values
+  observed ['e1', 'e5']   weight of the evidence 0.0450 (9/200)
+    node        whole samples           all joins built         collect/distribute      
+    e2          0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e4          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e6          0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    connect/spread: the same values
+  observed ['e4']   weight of the evidence 1.0000 (1)
+    node        whole samples           all joins built         collect/distribute      
+    e1          0.1500 (3/20)           0.1500 (3/20)           0.1500 (3/20)           
+    e2          0.7500 (3/4)            0.7500 (3/4)            0.7500 (3/4)            
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e5          0.3000 (3/10)           0.3000 (3/10)           0.3000 (3/10)           
+    e6          0.6000 (3/5)            0.6000 (3/5)            0.6000 (3/5)            
+    connect/spread: the same values
+====================================================================================================
+EX2  The same with 90 for e3 -> e4 (only the four listed samples)
+  nodes:     e1 15, e2 75, e3 90, e4 90, e5 30, e6 60;  N = 90
+  fragment:  e1->e3   count 15
+  fragment:  e2->e3   count 75
+  fragment:  e3->e4   count 90
+  fragment:  e4->e5   count 30
+  fragment:  e4->e6   count 60
+  open ends: none
+    sample                            stored    join rule             product of counts, scaled
+    e1 -> e3 -> e4 -> e5              5         5.0000 (5)            5.0000 (5)
+    e1 -> e3 -> e4 -> e6              10        10.0000 (10)          10.0000 (10)
+    e2 -> e3 -> e4 -> e5              25        25.0000 (25)          25.0000 (25)
+    e2 -> e3 -> e4 -> e6              50        50.0000 (50)          50.0000 (50)
+  observed ['e1']   weight of the evidence 0.1667 (1/6)
+    node        whole samples           all joins built         collect/distribute      product of counts       
+    e2          0.0000 (0)              0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e4          1.0000 (1)              1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e5          0.3333 (1/3)            0.3333 (1/3)            0.3333 (1/3)            0.3333 (1/3)            
+    e6          0.6667 (2/3)            0.6667 (2/3)            0.6667 (2/3)            0.6667 (2/3)            
+    connect/spread: the same values
+  observed ['e5']   weight of the evidence 0.3333 (1/3)
+    node        whole samples           all joins built         collect/distribute      product of counts       
+    e1          0.1667 (1/6)            0.1667 (1/6)            0.1667 (1/6)            0.1667 (1/6)            
+    e2          0.8333 (5/6)            0.8333 (5/6)            0.8333 (5/6)            0.8333 (5/6)            
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e4          1.0000 (1)              1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    e6          0.0000 (0)              0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    connect/spread: the same values
+====================================================================================================
+EX3  Same fragment counts as EX2, but the end depends on the start
+  -- cut at every node: 5 fragments
+  nodes:     e1 15, e2 75, e3 90, e4 90, e5 30, e6 60;  N = 90
+  fragment:  e1->e3   count 15
+  fragment:  e2->e3   count 75
+  fragment:  e3->e4   count 90
+  fragment:  e4->e5   count 30
+  fragment:  e4->e6   count 60
+  open ends: none
+    sample                            stored    join rule             product of counts, scaled
+    e1 -> e3 -> e4 -> e5              14        5.0000 (5)            5.0000 (5)
+    e1 -> e3 -> e4 -> e6              1         10.0000 (10)          10.0000 (10)
+    e2 -> e3 -> e4 -> e5              16        25.0000 (25)          25.0000 (25)
+    e2 -> e3 -> e4 -> e6              59        50.0000 (50)          50.0000 (50)
+  observed ['e1']   weight of the evidence 0.1667 (1/6)
+    node        whole samples           all joins built         collect/distribute      
+    e5          0.9333 (14/15)          0.3333 (1/3)            0.3333 (1/3)            
+    e6          0.0667 (1/15)           0.6667 (2/3)            0.6667 (2/3)            
+    connect/spread: the same values
+  -- cut at e3 only: 4 fragments
+  observed ['e1']   weight of the evidence 0.1667 (1/6)
+    node        whole samples           all joins built         collect/distribute      
+    e5          0.9333 (14/15)          0.3333 (1/3)            0.3333 (1/3)            
+    e6          0.0667 (1/15)           0.6667 (2/3)            0.6667 (2/3)            
+    connect/spread: the same values
+  -- not cut: 4 fragments
+  observed ['e1']   weight of the evidence 0.1667 (1/6)
+    node        whole samples           all joins built         collect/distribute      
+    e5          0.9333 (14/15)          0.9333 (14/15)          0.9333 (14/15)          
+    e6          0.0667 (1/15)           0.0667 (1/15)           0.0667 (1/15)           
+    connect/spread: the same values
+====================================================================================================
+EX4  Two routes: why the count of the shared node is divided out
+  nodes:     e1 20, e2 80, e5 10, e6 90, m1 10, m2 90;  N = 100
+  fragment:  e1->m1   count 10
+  fragment:  e1->m2   count 10
+  fragment:  e2->m2   count 80
+  fragment:  m1->e5   count 10
+  fragment:  m2->e6   count 90
+  open ends: none
+    sample                            stored    join rule             product of counts, scaled
+    e1 -> m1 -> e5                    10        10.0000 (10)          1.2195 (50/41)
+    e1 -> m2 -> e6                    10        10.0000 (10)          10.9756 (450/41)
+    e2 -> m2 -> e6                    80        80.0000 (80)          87.8049 (3600/41)
+  observed ['e1']   weight of the evidence 0.2000 (1/5)
+    node        whole samples           all joins built         collect/distribute      product of counts       
+    e2          0.0000 (0)              0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    e5          0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            0.1000 (1/10)           
+    e6          0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            0.9000 (9/10)           
+    m1          0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            0.1000 (1/10)           
+    m2          0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            0.9000 (9/10)           
+    connect/spread: the same values
+  observed ['e1'], excluded ['e6']   weight of the evidence 0.1000 (1/10)
+    node        whole samples           all joins built         collect/distribute      
+    e2          0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    e5          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    m1          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    m2          0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    connect/spread: the same values
+====================================================================================================
+EX5 One collider that is AND and OR (RC1 004): S_1 e1 => e3 (4), S_2 e2 => e3 (3), S_3 e1, e2 => e3 (2)
+  nodes:     e1 6, e2 5, e3 9;  N = 9
+  fragment:  e1=>e3   count 4
+  fragment:  e1=>e3  e2=>e3   count 2
+  fragment:  e2=>e3   count 3
+  open ends: none
+  observed ['e1']   weight of the evidence 0.6667 (2/3)
+    node        whole samples           all joins built         collect/distribute      
+    e2          0.3333 (1/3)            0.3333 (1/3)            0.3333 (1/3)            
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    connect/spread: the same values
+  observed ['e1', 'e2']   weight of the evidence 0.2222 (2/9)
+    node        whole samples           all joins built         collect/distribute      
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    connect/spread: the same values
+  observed ['e1'], excluded ['e2']   weight of the evidence 0.4444 (4/9)
+    node        whole samples           all joins built         collect/distribute      
+    e3          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    connect/spread: the same values
+  observed ['e3']   weight of the evidence 1.0000 (1)
+    node        whole samples           all joins built         collect/distribute      
+    e1          0.6667 (2/3)            0.6667 (2/3)            0.6667 (2/3)            
+    e2          0.5556 (5/9)            0.5556 (5/9)            0.5556 (5/9)            
+    connect/spread: the same values
+====================================================================================================
+EX6  The tree of RC1 004 with a level added above it; cut at every node the ring rule allows
+  not cut because of rings: ['branches', 'leaves', 'root', 'soil']
+  nodes:     book 2, branches 8, drawn_tree 4, forest 3, garden 3, leaves 8, living_tree 4, paper 4, root 8, soil 4, tree 8;  N = 8
+  fragment:  branches=>drawn_tree  leaves=>drawn_tree  paper=>drawn_tree  root=>drawn_tree   count 4
+  fragment:  branches=>living_tree  branches->root  leaves->branches  leaves=>living_tree  root=>living_tree  root->soil  soil=>living_tree   count 4
+  fragment:  drawn_tree=>tree   count 4
+  fragment:  living_tree=>tree   count 4
+  fragment:  tree=>book   count 2
+  fragment:  tree=>forest   count 3
+  fragment:  tree=>garden   count 3
+  open ends: none
+    sample                            stored    join rule             product of counts, scaled
+    drawn, in a book                  2         1.0000 (1)            1.4545 (16/11)
+    living, in a forest               3         1.5000 (3/2)          2.1818 (24/11)
+    living, in a garden               1         1.5000 (3/2)          2.1818 (24/11)
+    drawn, in a garden plan           2         1.5000 (3/2)          2.1818 (24/11)
+    living, in a book                 0         1.0000 (1)
+  observed ['leaves']   weight of the evidence 1.0000 (1)
+    node        whole samples           all joins built         collect/distribute      
+    paper       0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            
+    soil        0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            
+    drawn_tree  0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            
+    living_tree 0.5000 (1/2)            0.5000 (1/2)            0.5000 (1/2)            
+    tree        1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    book        0.2500 (1/4)            0.2500 (1/4)            0.2500 (1/4)            
+    forest      0.3750 (3/8)            0.3750 (3/8)            0.3750 (3/8)            
+    garden      0.3750 (3/8)            0.3750 (3/8)            0.3750 (3/8)            
+    connect/spread: the same values
+  observed ['garden', 'leaves']   weight of the evidence 0.3750 (3/8)
+    node        whole samples           all joins built         collect/distribute      
+    paper       0.6667 (2/3)            0.5000 (1/2)            0.5000 (1/2)            
+    soil        0.3333 (1/3)            0.5000 (1/2)            0.5000 (1/2)            
+    drawn_tree  0.6667 (2/3)            0.5000 (1/2)            0.5000 (1/2)            
+    living_tree 0.3333 (1/3)            0.5000 (1/2)            0.5000 (1/2)            
+    connect/spread: the same values
+  observed ['leaves'], excluded ['paper']   weight of the evidence 0.5000 (1/2)
+    node        whole samples           all joins built         collect/distribute      
+    soil        1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    drawn_tree  0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    living_tree 1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    book        0.0000 (0)              0.2500 (1/4)            0.2500 (1/4)            
+    forest      0.7500 (3/4)            0.3750 (3/8)            0.3750 (3/8)            
+    garden      0.2500 (1/4)            0.3750 (3/8)            0.3750 (3/8)            
+    connect/spread: the same values
+  observed ['book', 'soil']   weight of the evidence 0.1250 (1/8)
+    node        whole samples           all joins built         collect/distribute      
+    branches    -                       1.0000 (1)              1.0000 (1)              
+    drawn_tree  -                       0.0000 (0)              0.0000 (0)              
+    forest      -                       0.0000 (0)              0.0000 (0)              
+    garden      -                       0.0000 (0)              0.0000 (0)              
+    leaves      -                       1.0000 (1)              1.0000 (1)              
+    living_tree -                       1.0000 (1)              1.0000 (1)              
+    paper       -                       0.0000 (0)              0.0000 (0)              
+    root        -                       1.0000 (1)              1.0000 (1)              
+    tree        -                       1.0000 (1)              1.0000 (1)              
+    connect/spread: the same values
+====================================================================================================
+EX7  Shared feature (RC1 006): S_1 o1c, o2c => o1 (3), S_3 o2c, o3c => o2 (5), and S_2 with both (1)
+  -- without S_2
+  nodes:     o1 3, o1c 3, o2 5, o2c 8, o3c 5;  N = 8
+  fragment:  o1c=>o1  o2c=>o1   count 3
+  fragment:  o2c=>o2  o3c=>o2   count 5
+  open ends: none
+  observed ['o1c']   weight of the evidence 0.3750 (3/8)
+    node        whole samples           all joins built         collect/distribute      
+    o1          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    o2          0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    o2c         1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    o3c         0.0000 (0)              0.0000 (0)              0.0000 (0)              
+    connect/spread: the same values
+  observed ['o1c', 'o2c', 'o3c']:  no join of the stored fragments holds this evidence   (whole samples: 0 match)
+  -- with S_2
+  nodes:     o1 4, o1c 4, o2 6, o2c 9, o3c 6;  N = 9
+  fragment:  o1c=>o1  o2c=>o1   count 3
+  fragment:  o1c=>o1  o2c=>o1  o2c=>o2  o3c=>o2   count 1
+  fragment:  o2c=>o2  o3c=>o2   count 5
+  open ends: none
+  observed ['o1c']   weight of the evidence 0.4444 (4/9)
+    node        whole samples           all joins built         collect/distribute      
+    o1          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    o2          0.2500 (1/4)            0.2500 (1/4)            0.2500 (1/4)            
+    o2c         1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    o3c         0.2500 (1/4)            0.2500 (1/4)            0.2500 (1/4)            
+    connect/spread: the same values
+  observed ['o1c', 'o2c', 'o3c']   weight of the evidence 0.1111 (1/9)
+    node        whole samples           all joins built         collect/distribute      
+    o1          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    o2          1.0000 (1)              1.0000 (1)              1.0000 (1)              
+    connect/spread: the same values
+====================================================================================================
+EX8  A sample with a ring: a => b, a => c, b => d, c => d (6); and a => b => d2 (4)
+  -- ring rule on; not cut: ['b', 'c']
+  nodes:     a 10, b 10, c 6, d 6, d2 4;  N = 10
+  fragment:  a=>b  a=>c  b=>d  c=>d   count 6
+  fragment:  a=>b  b=>d2   count 4
+  open ends: none
+    node    whole samples         all joins built       connect/spread        numbers-only spread
+    b       1.0000 (1)            1.0000 (1)            1.0000 (1)            1.0000
+    c       0.6000 (3/5)          0.6000 (3/5)          0.6000 (3/5)          0.6000
+    d       0.6000 (3/5)          0.6000 (3/5)          0.6000 (3/5)          0.6000
+    d2      0.4000 (2/5)          0.4000 (2/5)          0.4000 (2/5)          0.4000
+  -- ring rule off: the ring is cut; not cut: []
+  nodes:     a 10, b 10, c 6, d 6, d2 4;  N = 10
+  fragment:  a=>b   count 4
+  fragment:  a=>b  a=>c   count 6
+  fragment:  b=>d  c=>d   count 6
+  fragment:  b=>d2   count 4
+  open ends: none
+    node    whole samples         all joins built       connect/spread        numbers-only spread
+    b       1.0000 (1)            1.0000 (1)            1.0000 (1)            1.0000
+    c       0.6000 (3/5)          0.2727 (3/11)         0.8400 (21/25)        1.0000
+    d       0.6000 (3/5)          0.2727 (3/11)         0.2400 (6/25)         1.0000
+    d2      0.4000 (2/5)          0.7273 (8/11)         0.4000 (2/5)          0.4000
+====================================================================================================
+T1  Tree-shaped bases, cut at every node: collect/distribute against all joins built (exact fractions)
+  600 bases, one query each (415 with several observed nodes, 375 with excluded nodes), three ways of cutting
+  collect/distribute equal to the joins built, as exact fractions: in all of them
+  connect/spread (the version for any graph) equal to collect/distribute: in all of them
+  T4  distance of the join model from the whole samples, per unobserved node:
+    cut at every node          mean 0.1298, median 0.0000, 90th percentile 0.4224, largest 0.9688, within 0.01: 51.7%
+    cut at half of the nodes   mean 0.0732, median 0.0000, 90th percentile 0.2941, largest 0.9688, within 0.01: 72.8%
+    not cut                    mean 0.0000, median 0.0000, 90th percentile 0.0000, largest 0.0000, within 0.01: 100.0%
+====================================================================================================
+T2  Bases whose graph has rings (2 or 3 extra edges; every sample is still a tree), cut at every node
+  600 bases, one query each (391 with several observed nodes, 370 with excluded nodes, 0 skipped);
+  in 287 of them some join closes a ring.  Distance from the whole samples, per unobserved node:
+    connect/spread with trails                 mean 0.1810, median 0.1027, 90th percentile 0.5070, largest 1.0000, within 0.01: 34.1%
+    all ring-free joins built                  mean 0.1893, median 0.1143, 90th percentile 0.5139, largest 0.9932, within 0.01: 30.3%
+  the 80 queries with one observed node and nothing excluded:
+    numbers-only spread                        mean 0.1177, median 0.0459, 90th percentile 0.3634, largest 1.0000, within 0.01: 40.4%
+    connect/spread with trails, same queries   mean 0.1083, median 0.0470, 90th percentile 0.3235, largest 1.0000, within 0.01: 38.9%
+====================================================================================================
+T3  Whole samples or split samples, when the base is learned from N random experiences
+    world: start a1/a2/a3 (0.6, 0.3, 0.1) -> m -> end b1/b2/b3; error = mean |estimate - true P(end | start)|
+  -- the end does not depend on the start
+    N       whole samples     split at m        start never seen (whole samples have no answer)
+    30      0.1515            0.0639            15 of 1200
+    100     0.0776            0.0350            0 of 1200
+    300     0.0438            0.0200            0 of 1200
+    1000    0.0239            0.0115            0 of 1200
+    3000    0.0142            0.0069            0 of 1200
+  -- the end depends on the start
+    N       whole samples     split at m        start never seen (whole samples have no answer)
+    30      0.1041            0.3108            14 of 1200
+    100     0.0571            0.3113            0 of 1200
+    300     0.0316            0.3111            0 of 1200
+    1000    0.0175            0.3111            0 of 1200
+    3000    0.0106            0.3111            0 of 1200

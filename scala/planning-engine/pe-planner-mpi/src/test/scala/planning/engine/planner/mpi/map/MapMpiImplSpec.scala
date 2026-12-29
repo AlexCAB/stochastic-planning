@@ -29,6 +29,7 @@ import planning.engine.planner.mpi.actors.planner.Planner
 import planning.engine.planner.mpi.model.data.map.Metadata
 import planning.engine.planner.mpi.model.data.node.NodeData
 import planning.engine.planner.mpi.model.data.samples.Sample
+import planning.engine.planner.mpi.model.dump.{DumpId, MapDump}
 import planning.engine.planner.mpi.model.io.{IoVars, Type, Variable}
 
 class MapMpiImplSpec extends UnitSpecWithIOAndTestKit with AsyncIdiomaticMockito:
@@ -51,6 +52,14 @@ class MapMpiImplSpec extends UnitSpecWithIOAndTestKit with AsyncIdiomaticMockito
     val linkKey: MeKey = MeKey.Link(conId, absId)
     val sampleIds: Set[SampleId] = Set(SampleId(1L), SampleId(2L))
 
+    val dumpId: DumpId = DumpId(7L)
+
+    val dumpNodes: MapDump.Nodes =
+      MapDump.Nodes(Map.empty, Map(absId -> NodeData.Abs(Some(HnName("test-abs-node")), None)))
+
+    val dumpGraph: MapDump.Graph = MapDump.Graph(Set(linkKey))
+    val dumpSamples: MapDump.Samples = MapDump.Samples(Map.empty)
+
     guardianStub.initialize[IO](*, *) returns IO.pure((managerStub, plannerStub, None))
 
     val mapStateCell: AtomicCell[IO, Option[MapMpiImpl.MapState]] = AtomicCell[IO]
@@ -65,6 +74,23 @@ class MapMpiImplSpec extends UnitSpecWithIOAndTestKit with AsyncIdiomaticMockito
         async[IO]:
           mapMpi.init(metadata, inVars, outVars).logValue(tn).await
           guardianStub.initialize[IO](metadata, ioVars) was called
+
+  "MapMpiImpl.dump" should:
+    "call Manager.dump and return the map dump built from its result" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      managerStub.dump[IO] returns IO.pure((dumpId, dumpNodes, dumpGraph, dumpSamples))
+
+      async[IO]:
+        mapMpi.init(metadata, inVars, outVars).logValue(tn).await
+        val result = mapMpi.dump.logValue(tn).await
+
+        managerStub.dump[IO] was called
+        result mustBe MapDump(dumpId, metadata, ioVars, dumpNodes, dumpGraph, dumpSamples)
+
+    "raise an error when the map network is not initialized" in newCase[CaseData]: (tn, data) =>
+      import data.*
+      mapMpi.dump.logValue(tn)
+        .assertThrowsError[AssertionError](_.getMessage must include("Map network not initialized"))
 
   "MapMpiImpl.reset(...)" should:
     "call Guardian.reset when the map network is initialized" in newCase[CaseData]: (tn, data) =>

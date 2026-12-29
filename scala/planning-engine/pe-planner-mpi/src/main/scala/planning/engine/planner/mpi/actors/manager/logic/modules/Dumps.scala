@@ -58,7 +58,7 @@ private[manager] trait Dumps:
       _ <- dump.edges.toList.map(_.key).assertDistinct("Source and target nodes dumped different data for an edge")
       samples <- buildSamples(dump)
       graph = MapDump.Graph(dump.edges.map(_.key))
-      _ <- delay(dump.sender ! Dumped(buildNodes(dump.nodes), graph, samples))
+      _ <- delay(dump.sender ! Dumped(dumpId, buildNodes(dump.nodes), graph, samples))
       _ <- logInfo(s"[Dump] Completed dump $dumpId: ${dump.nodes.size} nodes, ${graph.edges.size} edges")
     yield state.mapDump(_.withoutDump(dumpId))
 
